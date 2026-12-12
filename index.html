@@ -27,14 +27,14 @@ button.primary{background:var(--accent);color:white;border-color:var(--accent)}
 button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allowed}
 .poster{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:var(--poster-ratio,4/5);min-height:420px;padding:clamp(18px,3vw,36px) clamp(12px,3vw,34px) 24px;background:#aaa;background-size:cover;background-position:center}
 .poster:before{content:"";position:absolute;inset:0;background:var(--bg-overlay,transparent);z-index:-1}
-.poster-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
-.poster-title{text-align:center;color:var(--title-color,#fff);text-shadow:0 1px 5px #3338;font-size:clamp(18px,2vw,25px);font-weight:400;letter-spacing:.02em;margin:0 0 44px;outline:none}
+.poster-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}.calendar-movable{position:relative;transform:translate(var(--grid-x,0%),var(--grid-y,0%));touch-action:pan-y}.move-handle{position:absolute;z-index:8;top:8px;right:8px;background:#222b;color:#fff;border:1px solid #ffffff88;border-radius:7px;padding:7px 10px;font-size:11px;backdrop-filter:blur(5px);touch-action:none}.move-handle.active{background:#5c594f}.font-preview{font-size:11px;color:var(--muted);line-height:1.5}
+.poster-title{text-align:center;color:var(--title-color,#fff);text-shadow:0 1px 5px #3338;font-family:var(--title-font,Georgia,serif);font-size:var(--title-size,25px);font-weight:400;letter-spacing:.02em;margin:0 0 44px;outline:none}
 .weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.weekdays{color:var(--label-color,#fff);text-shadow:0 1px 4px #3338;text-align:center;font-size:clamp(9px,1.1vw,14px);letter-spacing:.04em;margin-bottom:42px}
+.weekdays{color:var(--label-color,#fff);text-shadow:0 1px 4px #3338;text-align:center;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:.04em;margin-bottom:42px}
 .days{height:var(--grid-height,58%);flex:none;border-top:1px solid rgba(255,255,255,var(--grid-alpha));border-left:1px solid rgba(255,255,255,var(--grid-alpha))}
 .day{position:relative;min-width:0;overflow:hidden;border-right:1px solid rgba(255,255,255,var(--grid-alpha));border-bottom:1px solid rgba(255,255,255,var(--grid-alpha));background:rgba(255,255,255,.035);cursor:pointer}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.day .number{position:absolute;z-index:2;top:7px;left:8px;color:var(--date-color,#fff);font-size:clamp(10px,1.2vw,16px);text-shadow:0 1px 5px #222}
+.day .number{position:absolute;z-index:2;top:7px;left:8px;color:var(--date-color,#fff);font-family:var(--date-font,Arial,sans-serif);font-size:var(--date-size,16px);text-shadow:0 1px 5px #222}
 .day img{touch-action:none;cursor:grab}.day img:active{cursor:grabbing}
 .day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3}
 .day:hover .hint,.day.selected .hint{opacity:1}
@@ -69,10 +69,13 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <button id="export" class="primary">导出高清 PNG ↓</button>
   </div>
   <section class="poster" id="poster">
+    <button class="move-handle" id="moveGrid" type="button">↕ 移动日历网格</button>
     <div class="poster-content">
       <div class="poster-title" id="posterTitle">july recap</div>
-      <div class="weekdays"><span>mon</span><span>tue</span><span>wed</span><span>thu</span><span>fri</span><span>sat</span><span>sun</span></div>
-      <div class="days" id="days"></div>
+      <div class="calendar-movable" id="calendarMovable">
+        <div class="weekdays"><span>mon</span><span>tue</span><span>wed</span><span>thu</span><span>fri</span><span>sat</span><span>sun</span></div>
+        <div class="days" id="days"></div>
+      </div>
     </div>
   </section>
   <div class="footer-note">点击任意日期方格即可选中并添加照片。照片、背景与标题会保存在当前设备的浏览器本地，不会上传到网络。</div>
@@ -107,6 +110,13 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <div class="field"><label for="titleColor">标题颜色</label><input id="titleColor" type="color" value="#ffffff"></div>
     <div class="field"><label for="labelColor">星期文字颜色</label><input id="labelColor" type="color" value="#ffffff"></div>
     <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
+    <div class="divider"></div>
+    <h2>字体样式</h2>
+    <div class="field"><label for="fontPreset">字体选择</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
+    <div class="field"><label>导入免费字体（.ttf / .otf / .woff / .woff2）</label><div class="row"><button type="button" class="primary" id="uploadFont">导入字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">可导入你已下载且允许个人使用的字体文件。</div></div>
+    <div class="field"><label for="titleSize">标题字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div>
+    <div class="field"><label for="labelSize">星期字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div>
+    <div class="field"><label for="dateSize">日期字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div>
     <button id="resetAll" class="full">重置全部内容</button>
     <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
   </section>
@@ -119,7 +129,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 const $=id=>document.getElementById(id);
 const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DB='calendar-recap-local-v1', STORE='projects';
-let state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff'};
+let state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,gridX:0,gridY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16};
 let selected=null,db=null,saveTimer=null;
 const month=$('month');
 names.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;month.append(o)});
@@ -130,10 +140,12 @@ function setStatus(s){$('saveState').textContent=s}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value)state={...state,...value}}}catch(e){console.warn(e)}applySettings();render();setStatus('本地自动保存已开启')}
 function persist(){setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
-function applySettings(){$('bgOpacity').value=state.bgOpacity;$('bgOpacityLabel').textContent=state.bgOpacity+'%';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';$('posterRatio').value=state.posterRatio||'4/5';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff'}
+function applySettings(){$('bgOpacity').value=state.bgOpacity;$('bgOpacityLabel').textContent=state.bgOpacity+'%';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';$('posterRatio').value=state.posterRatio||'4/5';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff';$('fontPreset').value=state.fontData?'custom':(state.fontPreset||'Georgia,serif');['titleSize','labelSize','dateSize'].forEach(k=>{$(k).value=state[k]||({titleSize:25,labelSize:14,dateSize:16}[k]);$(k+'Label').textContent=$(k).value+' px'});$('fontStatus').textContent=state.fontData?'已导入：'+(state.fontFileName||'自定义字体'):'可导入你已下载且允许个人使用的字体文件。';applyFontFace()}
+function applyFontFace(){let style=document.getElementById('customFontStyle');if(!style){style=document.createElement('style');style.id='customFontStyle';document.head.append(style)}style.textContent=state.fontData?`@font-face{font-family:'${state.fontName||'ImportedCalendarFont'}';src:url("${state.fontData}");font-display:swap}`:''}
+function activeFont(){return state.fontData&&state.fontPreset==='custom'?`'${state.fontName||'ImportedCalendarFont'}'`: (state.fontPreset||'Georgia,serif')}
 function render(){
 const {y,m}=current();if(y<1900||y>2100)return;
-const poster=$('poster');poster.style.setProperty('--poster-ratio',(state.posterRatio||'4/5').replace('/', ' / '));poster.style.setProperty('--grid-height',(state.gridSize||58)+'%');poster.style.setProperty('--title-color',state.titleColor||'#fff');poster.style.setProperty('--label-color',state.labelColor||'#fff');poster.style.setProperty('--date-color',state.dateColor||'#fff');poster.dataset.template=state.template||'classic';poster.style.backgroundImage=state.background?`linear-gradient(rgba(0,0,0,${1-state.bgOpacity/100}),rgba(0,0,0,${1-state.bgOpacity/100})),url("${state.background}")`:'none';
+const poster=$('poster');poster.style.setProperty('--poster-ratio',(state.posterRatio||'4/5').replace('/', ' / '));poster.style.setProperty('--grid-height',(state.gridSize||58)+'%');poster.style.setProperty('--title-color',state.titleColor||'#fff');poster.style.setProperty('--label-color',state.labelColor||'#fff');poster.style.setProperty('--date-color',state.dateColor||'#fff');poster.style.setProperty('--title-font',activeFont());poster.style.setProperty('--label-font',activeFont());poster.style.setProperty('--date-font',activeFont());poster.style.setProperty('--title-size',(state.titleSize||25)+'px');poster.style.setProperty('--label-size',(state.labelSize||14)+'px');poster.style.setProperty('--date-size',(state.dateSize||16)+'px');$('calendarMovable').style.setProperty('--grid-x',(state.gridX||0)+'%');$('calendarMovable').style.setProperty('--grid-y',(state.gridY||0)+'%');poster.dataset.template=state.template||'classic';poster.style.backgroundImage=state.background?`linear-gradient(rgba(0,0,0,${1-state.bgOpacity/100}),rgba(0,0,0,${1-state.bgOpacity/100})),url("${state.background}")`:'none';
 poster.style.backgroundColor=state.background?'#777':'#aaa';poster.style.backgroundSize=state.bgFit;poster.style.backgroundPosition='center';
 poster.style.setProperty('--grid-alpha',state.gridOpacity/100);
 $('posterTitle').textContent=state.title||' ';
@@ -168,22 +180,25 @@ $('template').onchange=e=>{state.template=e.target.value;render();persist()};
 $('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};
 $('gridSize').oninput=e=>{state.gridSize=Number(e.target.value);$('gridSizeLabel').textContent=state.gridSize+'%';render();persist()};
 ['titleColor','labelColor','dateColor'].forEach(id=>$(id).oninput=e=>{state[id]=e.target.value;render();persist()});
+// 拖动专用把手：标题与日期格子整体移动，不影响格子内照片拖动
+let moving=false,moveStart=null;const moveBtn=$('moveGrid'),moveArea=$('calendarMovable');moveBtn.addEventListener('pointerdown',e=>{moving=true;moveStart={x:e.clientX,y:e.clientY,ox:state.gridX||0,oy:state.gridY||0};moveBtn.classList.add('active');moveBtn.setPointerCapture(e.pointerId);e.preventDefault()});moveBtn.addEventListener('pointermove',e=>{if(!moving||!moveStart)return;const r=$('poster').getBoundingClientRect();state.gridX=Math.max(-45,Math.min(45,moveStart.ox+(e.clientX-moveStart.x)/r.width*100));state.gridY=Math.max(-35,Math.min(35,moveStart.oy+(e.clientY-moveStart.y)/r.height*100));moveArea.style.setProperty('--grid-x',state.gridX+'%');moveArea.style.setProperty('--grid-y',state.gridY+'%')});const finishMove=()=>{if(!moving)return;moving=false;moveStart=null;moveBtn.classList.remove('active');persist()};moveBtn.addEventListener('pointerup',finishMove);moveBtn.addEventListener('pointercancel',finishMove);
+$('fontPreset').onchange=e=>{state.fontPreset=e.target.value;if(e.target.value==='custom'&&!state.fontData){alert('请先导入字体文件');state.fontPreset='Georgia,serif';e.target.value=state.fontPreset}render();persist()};$('uploadFont').onclick=()=>$('fontFile').click();$('fontFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!['ttf','otf','woff','woff2'].includes(ext)){alert('请选择 TTF、OTF、WOFF 或 WOFF2 字体文件');e.target.value='';return}try{state.fontData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(f)});state.fontFileName=f.name;state.fontName='ImportedCalendarFont';state.fontPreset='custom';$('fontPreset').value='custom';applyFontFace();await document.fonts.load(`16px '${state.fontName}'`);$('fontStatus').textContent='已导入：'+f.name;render();persist()}catch(err){alert('字体导入失败，请换一个字体文件重试。')}e.target.value=''};$('removeFont').onclick=()=>{state.fontData=null;state.fontFileName='';state.fontPreset='Georgia,serif';$('fontPreset').value=state.fontPreset;applyFontFace();$('fontStatus').textContent='已移除自定义字体。';render();persist()};['titleSize','labelSize','dateSize'].forEach(k=>$(k).oninput=e=>{state[k]=Number(e.target.value);$(k+'Label').textContent=state[k]+' px';render();persist()});
 $('clearMonth').onclick=()=>{if(!confirm('清空当前月份的所有照片？'))return;const {y,m}=current();const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;Object.keys(state.photos).filter(k=>k.startsWith(prefix)).forEach(k=>delete state.photos[k]);render();persist()};
-$('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff'};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
+$('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,gridX:0,gridY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
 function imageFrom(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 function drawCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0}){if(fit==='contain'){const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}else{const s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s,extraX=img.width-sw,extraY=img.height-sh,sx=extraX*(.5+(offset.x||0)/100),sy=extraY*(.5+(offset.y||0)/100);ctx.drawImage(img,Math.max(0,Math.min(extraX,sx)),Math.max(0,Math.min(extraY,sy)),sw,sh,x,y,w,h)}}
 $('export').onclick=async()=>{
 const btn=$('export');btn.disabled=true;btn.textContent='正在生成…';
 try{
 const {y,m}=current(),total=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,rows=Math.ceil((first+total)/7);
-const W=2000,ratio=(state.posterRatio||'4/5').split('/').map(Number),H=Math.round(W/(ratio[0]/ratio[1])),cellW=W/7,top=Math.round(H*.245),available=Math.max(120,H-top-Math.round(H*.055)),gridH=available*(state.gridSize||58)/100,cellH=gridH/rows,c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+const W=2000,ratio=(state.posterRatio||'4/5').split('/').map(Number),H=Math.round(W/(ratio[0]/ratio[1])),cellW=W/7,top=Math.round(H*.245)+H*(state.gridY||0)/100,available=Math.max(120,H-top-Math.round(H*.055)),gridH=available*(state.gridSize||58)/100,cellH=gridH/rows,gridOffsetX=W*(state.gridX||0)/100,c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
 ctx.fillStyle='#aaa';ctx.fillRect(0,0,W,H);
 if(state.background){const bg=await imageFrom(state.background);const s=state.bgFit==='cover'?Math.max(W/bg.width,H/bg.height):Math.min(W/bg.width,H/bg.height),dw=bg.width*s,dh=bg.height*s;ctx.globalAlpha=state.bgOpacity/100;ctx.drawImage(bg,(W-dw)/2,(H-dh)/2,dw,dh);ctx.globalAlpha=1}
-ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#3338';ctx.shadowBlur=5;ctx.fillStyle=state.titleColor||'#fff';ctx.font='42px Arial, sans-serif';ctx.fillText(state.title,W/2,Math.round(H*.105));
-ctx.fillStyle=state.labelColor||'#fff';ctx.font='21px Arial,sans-serif';['mon','tue','wed','thu','fri','sat','sun'].forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW,Math.round(H*.205)));ctx.shadowBlur=0;
-for(let i=0;i<rows*7;i++){const d=i-first+1,x=(i%7)*cellW,yy=top+Math.floor(i/7)*cellH;
+const font=activeFont();if(state.fontData)await document.fonts.load(`42px '${state.fontName||'ImportedCalendarFont'}'`);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#3338';ctx.shadowBlur=5;ctx.fillStyle=state.titleColor||'#fff';ctx.font=`${Math.round((state.titleSize||25)*1.68)}px ${font}`;ctx.fillText(state.title,W/2,Math.round(H*.105));
+ctx.fillStyle=state.labelColor||'#fff';ctx.font=`${Math.round((state.labelSize||14)*1.5)}px ${font}`;['mon','tue','wed','thu','fri','sat','sun'].forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW,Math.round(H*.205)));ctx.shadowBlur=0;
+for(let i=0;i<rows*7;i++){const d=i-first+1,x=(i%7)*cellW+gridOffsetX,yy=top+Math.floor(i/7)*cellH;
 if(d>=1&&d<=total){const k=dateKey(y,m,d);if(state.photos[k]){const im=await imageFrom(state.photos[k]);ctx.save();ctx.beginPath();ctx.rect(x,yy,cellW,cellH);ctx.clip();drawCover(ctx,im,x,yy,cellW,cellH,state.photoFit,state.photoOffsets?.[k]||{x:0,y:0});ctx.restore()}
-ctx.fillStyle=state.dateColor||'#fff';ctx.textAlign='left';ctx.font='27px Arial,sans-serif';ctx.shadowColor='#222';ctx.shadowBlur=5;ctx.fillText(d,x+13,yy+36);ctx.shadowBlur=0}
+ctx.fillStyle=state.dateColor||'#fff';ctx.textAlign='left';ctx.font=`${Math.round((state.dateSize||16)*1.7)}px ${font}`;ctx.shadowColor='#222';ctx.shadowBlur=5;ctx.fillText(d,x+13,yy+36);ctx.shadowBlur=0}
 ctx.strokeStyle=`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=1.5;ctx.strokeRect(x,yy,cellW,cellH)}
 const a=document.createElement('a');a.download=`${y}-${String(m+1).padStart(2,'0')}-recap.png`;a.href=c.toDataURL('image/png');a.click();
 }catch(e){alert('导出失败，请尝试减少图片数量或图片大小。')}finally{btn.disabled=false;btn.textContent='导出高清 PNG ↓'}

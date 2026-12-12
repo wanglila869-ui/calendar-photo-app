@@ -27,7 +27,7 @@ button.primary{background:var(--accent);color:white;border-color:var(--accent)}
 button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allowed}
 .poster{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:var(--poster-ratio,4/5);min-height:420px;padding:clamp(18px,3vw,36px) clamp(12px,3vw,34px) 24px;background:#aaa;background-size:cover;background-position:center}
 .poster:before{content:"";position:absolute;inset:0;background:var(--bg-overlay,transparent);z-index:-1}
-.poster-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}.calendar-movable{position:relative;transform:translate(var(--grid-x,0%),var(--grid-y,0%));touch-action:pan-y}.move-handle{position:absolute;z-index:8;top:8px;right:8px;background:#222b;color:#fff;border:1px solid #ffffff88;border-radius:7px;padding:7px 10px;font-size:11px;backdrop-filter:blur(5px);touch-action:none}.move-handle.active{background:#5c594f}.font-preview{font-size:11px;color:var(--muted);line-height:1.5}
+.poster-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}.calendar-movable{position:relative;transform:translate(var(--grid-x,0%),var(--grid-y,0%));touch-action:pan-y}.move-handle{position:absolute;z-index:30;top:8px;right:8px;background:#222b;color:#fff;border:1px solid #ffffff88;border-radius:7px;padding:9px 12px;font-size:12px;font-weight:600;backdrop-filter:blur(5px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.move-handle.active{background:#5c594f;cursor:grabbing}.calendar-movable{will-change:transform}.font-preview{font-size:11px;color:var(--muted);line-height:1.5}
 .poster-title{text-align:center;color:var(--title-color,#fff);text-shadow:0 1px 5px #3338;font-family:var(--title-font,Georgia,serif);font-size:var(--title-size,25px);font-weight:400;letter-spacing:.02em;margin:0 0 44px;outline:none}
 .weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .weekdays{color:var(--label-color,#fff);text-shadow:0 1px 4px #3338;text-align:center;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:.04em;margin-bottom:42px}
@@ -69,7 +69,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <button id="export" class="primary">导出高清 PNG ↓</button>
   </div>
   <section class="poster" id="poster">
-    <button class="move-handle" id="moveGrid" type="button">↕ 移动日历网格</button>
+    <button class="move-handle" id="moveGrid" type="button">按住这里拖动整个日历网格</button>
     <div class="poster-content">
       <div class="poster-title" id="posterTitle">july recap</div>
       <div class="calendar-movable" id="calendarMovable">
@@ -110,15 +110,17 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <div class="field"><label for="titleColor">标题颜色</label><input id="titleColor" type="color" value="#ffffff"></div>
     <div class="field"><label for="labelColor">星期文字颜色</label><input id="labelColor" type="color" value="#ffffff"></div>
     <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
-    <div class="divider"></div>
-    <h2>字体样式</h2>
-    <div class="field"><label for="fontPreset">字体选择</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
-    <div class="field"><label>导入免费字体（.ttf / .otf / .woff / .woff2）</label><div class="row"><button type="button" class="primary" id="uploadFont">导入字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">可导入你已下载且允许个人使用的字体文件。</div></div>
     <div class="field"><label for="titleSize">标题字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div>
     <div class="field"><label for="labelSize">星期字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div>
     <div class="field"><label for="dateSize">日期字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div>
     <button id="resetAll" class="full">重置全部内容</button>
     <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
+  </section>
+  <section class="panel">
+    <h2><span>字体样式与导入</span><span class="step">04 / TYPOGRAPHY</span></h2>
+    <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
+    <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
+    <p class="note">导入后可在预设字体菜单中选择“已导入的自定义字体”。字体会保存在当前浏览器本地。</p>
   </section>
 </aside>
 </div>
@@ -180,8 +182,11 @@ $('template').onchange=e=>{state.template=e.target.value;render();persist()};
 $('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};
 $('gridSize').oninput=e=>{state.gridSize=Number(e.target.value);$('gridSizeLabel').textContent=state.gridSize+'%';render();persist()};
 ['titleColor','labelColor','dateColor'].forEach(id=>$(id).oninput=e=>{state[id]=e.target.value;render();persist()});
-// 拖动专用把手：标题与日期格子整体移动，不影响格子内照片拖动
-let moving=false,moveStart=null;const moveBtn=$('moveGrid'),moveArea=$('calendarMovable');moveBtn.addEventListener('pointerdown',e=>{moving=true;moveStart={x:e.clientX,y:e.clientY,ox:state.gridX||0,oy:state.gridY||0};moveBtn.classList.add('active');moveBtn.setPointerCapture(e.pointerId);e.preventDefault()});moveBtn.addEventListener('pointermove',e=>{if(!moving||!moveStart)return;const r=$('poster').getBoundingClientRect();state.gridX=Math.max(-45,Math.min(45,moveStart.ox+(e.clientX-moveStart.x)/r.width*100));state.gridY=Math.max(-35,Math.min(35,moveStart.oy+(e.clientY-moveStart.y)/r.height*100));moveArea.style.setProperty('--grid-x',state.gridX+'%');moveArea.style.setProperty('--grid-y',state.gridY+'%')});const finishMove=()=>{if(!moving)return;moving=false;moveStart=null;moveBtn.classList.remove('active');persist()};moveBtn.addEventListener('pointerup',finishMove);moveBtn.addEventListener('pointercancel',finishMove);
+// 拖动把手：在把手上按住并移动，即可移动整个星期栏与日期网格；不影响格子内照片裁剪
+let moving=false,moveStart=null;const moveBtn=$('moveGrid'),moveArea=$('calendarMovable');
+moveBtn.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;moving=true;moveStart={x:e.clientX,y:e.clientY,ox:Number(state.gridX)||0,oy:Number(state.gridY)||0};moveBtn.classList.add('active');try{moveBtn.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
+window.addEventListener('pointermove',e=>{if(!moving||!moveStart)return;const r=$('poster').getBoundingClientRect();if(!r.width||!r.height)return;state.gridX=Math.max(-45,Math.min(45,moveStart.ox+(e.clientX-moveStart.x)/r.width*100));state.gridY=Math.max(-35,Math.min(35,moveStart.oy+(e.clientY-moveStart.y)/r.height*100));moveArea.style.setProperty('--grid-x',state.gridX+'%');moveArea.style.setProperty('--grid-y',state.gridY+'%');e.preventDefault()},{passive:false});
+const finishMove=()=>{if(!moving)return;moving=false;moveStart=null;moveBtn.classList.remove('active');persist()};window.addEventListener('pointerup',finishMove);window.addEventListener('pointercancel',finishMove);
 $('fontPreset').onchange=e=>{state.fontPreset=e.target.value;if(e.target.value==='custom'&&!state.fontData){alert('请先导入字体文件');state.fontPreset='Georgia,serif';e.target.value=state.fontPreset}render();persist()};$('uploadFont').onclick=()=>$('fontFile').click();$('fontFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!['ttf','otf','woff','woff2'].includes(ext)){alert('请选择 TTF、OTF、WOFF 或 WOFF2 字体文件');e.target.value='';return}try{state.fontData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(f)});state.fontFileName=f.name;state.fontName='ImportedCalendarFont';state.fontPreset='custom';$('fontPreset').value='custom';applyFontFace();await document.fonts.load(`16px '${state.fontName}'`);$('fontStatus').textContent='已导入：'+f.name;render();persist()}catch(err){alert('字体导入失败，请换一个字体文件重试。')}e.target.value=''};$('removeFont').onclick=()=>{state.fontData=null;state.fontFileName='';state.fontPreset='Georgia,serif';$('fontPreset').value=state.fontPreset;applyFontFace();$('fontStatus').textContent='已移除自定义字体。';render();persist()};['titleSize','labelSize','dateSize'].forEach(k=>$(k).oninput=e=>{state[k]=Number(e.target.value);$(k+'Label').textContent=state[k]+' px';render();persist()});
 $('clearMonth').onclick=()=>{if(!confirm('清空当前月份的所有照片？'))return;const {y,m}=current();const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;Object.keys(state.photos).filter(k=>k.startsWith(prefix)).forEach(k=>delete state.photos[k]);render();persist()};
 $('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,gridX:0,gridY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
@@ -195,7 +200,7 @@ const W=2000,ratio=(state.posterRatio||'4/5').split('/').map(Number),H=Math.roun
 ctx.fillStyle='#aaa';ctx.fillRect(0,0,W,H);
 if(state.background){const bg=await imageFrom(state.background);const s=state.bgFit==='cover'?Math.max(W/bg.width,H/bg.height):Math.min(W/bg.width,H/bg.height),dw=bg.width*s,dh=bg.height*s;ctx.globalAlpha=state.bgOpacity/100;ctx.drawImage(bg,(W-dw)/2,(H-dh)/2,dw,dh);ctx.globalAlpha=1}
 const font=activeFont();if(state.fontData)await document.fonts.load(`42px '${state.fontName||'ImportedCalendarFont'}'`);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#3338';ctx.shadowBlur=5;ctx.fillStyle=state.titleColor||'#fff';ctx.font=`${Math.round((state.titleSize||25)*1.68)}px ${font}`;ctx.fillText(state.title,W/2,Math.round(H*.105));
-ctx.fillStyle=state.labelColor||'#fff';ctx.font=`${Math.round((state.labelSize||14)*1.5)}px ${font}`;['mon','tue','wed','thu','fri','sat','sun'].forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW,Math.round(H*.205)));ctx.shadowBlur=0;
+ctx.fillStyle=state.labelColor||'#fff';ctx.font=`${Math.round((state.labelSize||14)*1.5)}px ${font}`;['mon','tue','wed','thu','fri','sat','sun'].forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW+W*(state.gridX||0)/100,Math.round(H*.205)+H*(state.gridY||0)/100));ctx.shadowBlur=0;
 for(let i=0;i<rows*7;i++){const d=i-first+1,x=(i%7)*cellW+gridOffsetX,yy=top+Math.floor(i/7)*cellH;
 if(d>=1&&d<=total){const k=dateKey(y,m,d);if(state.photos[k]){const im=await imageFrom(state.photos[k]);ctx.save();ctx.beginPath();ctx.rect(x,yy,cellW,cellH);ctx.clip();drawCover(ctx,im,x,yy,cellW,cellH,state.photoFit,state.photoOffsets?.[k]||{x:0,y:0});ctx.restore()}
 ctx.fillStyle=state.dateColor||'#fff';ctx.textAlign='left';ctx.font=`${Math.round((state.dateSize||16)*1.7)}px ${font}`;ctx.shadowColor='#222';ctx.shadowBlur=5;ctx.fillText(d,x+13,yy+36);ctx.shadowBlur=0}

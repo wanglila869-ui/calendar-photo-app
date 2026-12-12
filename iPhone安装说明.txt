@@ -1,19 +1,21 @@
-月历照片编辑器｜iPhone 主屏幕版（PWA）
+月历照片编辑器｜升级版
 
-这个文件夹是可部署的 PWA 网站文件。iPhone 安装 PWA 必须先通过 HTTPS 地址访问一次；仅在“文件”App 中打开 HTML 文件不能安装为主屏幕 App。
+本版本新增：
+1. 网格整体大小调节
+2. 整体画布比例：3:4、4:5、2:3、9:16、1:1、4:3、16:9
+3. 三套日历模板：经典留白、杂志编辑风、极简细线
+4. 在日期照片格内直接按住照片拖动，可调整裁切位置
+5. 标题、星期、日期数字颜色可分别修改
+6. 高清 PNG 一键导出（2000px 宽度）
 
-推荐部署方式（免费 GitHub Pages）：
-1. 在电脑浏览器打开 https://github.com 并登录/注册。
-2. 新建一个 Public repository，例如 calendar-recap。
-3. 将本文件夹内的所有文件和 icons 文件夹上传到仓库根目录（确保 index.html 在根目录）。
-4. 进入仓库 Settings → Pages。
-5. 在 Build and deployment 选择 Deploy from a branch；Branch 选 main，文件夹选 /(root)，保存。
-6. 等待 GitHub Pages 发布，复制生成的 https://用户名.github.io/calendar-recap/ 地址。
-7. 在 iPhone 的 Safari 打开该 HTTPS 地址，点击分享按钮 → 添加到主屏幕 → 添加。
-8. 从 iPhone 主屏幕图标打开。首次打开后会缓存应用文件，之后可离线使用。
+更新到 GitHub Pages：
+1. 解压 ZIP。
+2. 打开 GitHub 仓库 calendar-photo-app。
+3. 进入 Code 页面，点击 index.html，再点击铅笔编辑或删除后重新上传。
+4. 更简单的方法：在仓库 Code 页面点 Add file -> Upload files，将解压后的 index.html、sw.js、manifest.webmanifest 和 icons 文件夹拖入上传区，选择覆盖同名文件并提交。
+5. 确认 index.html、sw.js、manifest.webmanifest 位于仓库根目录，icons 文件夹也在根目录。
+6. 提交后等待约 1-3 分钟，再打开原来的网址。
 
-注意：
-- 仅把 PWA 网站代码上传到你自己的仓库，不要上传个人照片。
-- 照片和项目数据保存在 iPhone Safari 的本地 IndexedDB 中；删除主屏幕 App、清除 Safari 网站数据或更换设备可能导致数据丢失。重要作品请定期导出 PNG。
-- 本应用不是 App Store 原生应用，不需要安装描述文件。
-- 如只用 iPhone 操作，也可以在 GitHub 网站开启桌面版网页上传这些文件，但电脑操作更方便。
+原网址不变。首次升级后如 iPhone 仍显示旧版：完全关闭月历编辑器，再从主屏幕重新打开；必要时在 Safari 中刷新网页。
+
+注意：照片和背景仍保存在当前设备浏览器本地，不会上传到 GitHub。请定期导出成品 PNG 备份。

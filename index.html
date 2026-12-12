@@ -25,20 +25,22 @@ h1{font-size:26px;font-weight:500;letter-spacing:.02em;margin:7px 0 0}.save-stat
 .month-select{min-width:125px}.year-input{width:82px}
 button.primary{background:var(--accent);color:white;border-color:var(--accent)}
 button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allowed}
-.poster{position:relative;overflow:hidden;isolation:isolate;min-height:580px;padding:36px clamp(12px,3vw,34px) 30px;background:#aaa;background-size:cover;background-position:center}
+.poster{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:var(--poster-ratio,4/5);min-height:420px;padding:clamp(18px,3vw,36px) clamp(12px,3vw,34px) 24px;background:#aaa;background-size:cover;background-position:center}
 .poster:before{content:"";position:absolute;inset:0;background:var(--bg-overlay,transparent);z-index:-1}
-.poster-content{position:relative;z-index:1}
-.poster-title{text-align:center;color:white;text-shadow:0 1px 5px #3338;font-size:clamp(18px,2vw,25px);font-weight:400;letter-spacing:.02em;margin:0 0 44px;outline:none}
+.poster-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.poster-title{text-align:center;color:var(--title-color,#fff);text-shadow:0 1px 5px #3338;font-size:clamp(18px,2vw,25px);font-weight:400;letter-spacing:.02em;margin:0 0 44px;outline:none}
 .weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.weekdays{color:white;text-shadow:0 1px 4px #3338;text-align:center;font-size:clamp(9px,1.1vw,14px);letter-spacing:.04em;margin-bottom:42px}
-.days{border-top:1px solid rgba(255,255,255,var(--grid-alpha));border-left:1px solid rgba(255,255,255,var(--grid-alpha))}
-.day{position:relative;aspect-ratio:.91;min-width:0;overflow:hidden;border-right:1px solid rgba(255,255,255,var(--grid-alpha));border-bottom:1px solid rgba(255,255,255,var(--grid-alpha));background:rgba(255,255,255,.035);cursor:pointer}
+.weekdays{color:var(--label-color,#fff);text-shadow:0 1px 4px #3338;text-align:center;font-size:clamp(9px,1.1vw,14px);letter-spacing:.04em;margin-bottom:42px}
+.days{height:var(--grid-height,58%);flex:none;border-top:1px solid rgba(255,255,255,var(--grid-alpha));border-left:1px solid rgba(255,255,255,var(--grid-alpha))}
+.day{position:relative;min-width:0;overflow:hidden;border-right:1px solid rgba(255,255,255,var(--grid-alpha));border-bottom:1px solid rgba(255,255,255,var(--grid-alpha));background:rgba(255,255,255,.035);cursor:pointer}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.day .number{position:absolute;z-index:2;top:7px;left:8px;color:#fff;font-size:clamp(10px,1.2vw,16px);text-shadow:0 1px 5px #222}
+.day .number{position:absolute;z-index:2;top:7px;left:8px;color:var(--date-color,#fff);font-size:clamp(10px,1.2vw,16px);text-shadow:0 1px 5px #222}
+.day img{touch-action:none;cursor:grab}.day img:active{cursor:grabbing}
 .day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3}
 .day:hover .hint,.day.selected .hint{opacity:1}
 .day.selected{outline:2px solid #fff;outline-offset:-3px}
 .day.empty{cursor:default;background:transparent}
+.poster[data-template="editorial"] .poster-title{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.poster[data-template="editorial"] .weekdays{letter-spacing:.16em;font-size:clamp(8px,1vw,12px)}.poster[data-template="minimal"] .day{background:rgba(255,255,255,.015)}.poster[data-template="minimal"] .poster-title{text-shadow:none}.poster[data-template="minimal"] .weekdays{text-shadow:none}
 .sidebar{display:flex;flex-direction:column;gap:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}
 .panel h2{font-size:14px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
@@ -99,6 +101,12 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <div class="field"><label for="titleInput">日历标题</label><input id="titleInput" type="text" value="july recap" maxlength="40"></div>
     <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
     <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
+    <div class="field"><label for="template">日历模板</label><select id="template"><option value="classic">经典留白</option><option value="editorial">杂志编辑风</option><option value="minimal">极简细线</option></select></div>
+    <div class="field"><label for="posterRatio">整体画布比例</label><select id="posterRatio"><option value="3/4">3:4 竖版</option><option value="4/5" selected>4:5 竖版</option><option value="2/3">2:3 海报</option><option value="9/16">9:16 手机屏幕</option><option value="1/1">1:1 正方形</option><option value="4/3">4:3 横版</option><option value="16/9">16:9 横屏</option></select></div>
+    <div class="field"><label for="gridSize">网格整体大小 <span id="gridSizeLabel">58%</span></label><input id="gridSize" type="range" min="35" max="78" value="58"></div>
+    <div class="field"><label for="titleColor">标题颜色</label><input id="titleColor" type="color" value="#ffffff"></div>
+    <div class="field"><label for="labelColor">星期文字颜色</label><input id="labelColor" type="color" value="#ffffff"></div>
+    <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
     <button id="resetAll" class="full">重置全部内容</button>
     <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
   </section>
@@ -111,7 +119,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 const $=id=>document.getElementById(id);
 const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DB='calendar-recap-local-v1', STORE='projects';
-let state={photos:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap'};
+let state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff'};
 let selected=null,db=null,saveTimer=null;
 const month=$('month');
 names.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;month.append(o)});
@@ -122,10 +130,10 @@ function setStatus(s){$('saveState').textContent=s}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value)state={...state,...value}}}catch(e){console.warn(e)}applySettings();render();setStatus('本地自动保存已开启')}
 function persist(){setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
-function applySettings(){$('bgOpacity').value=state.bgOpacity;$('bgOpacityLabel').textContent=state.bgOpacity+'%';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('photoFit').value=state.photoFit;$('titleInput').value=state.title}
+function applySettings(){$('bgOpacity').value=state.bgOpacity;$('bgOpacityLabel').textContent=state.bgOpacity+'%';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';$('posterRatio').value=state.posterRatio||'4/5';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff'}
 function render(){
 const {y,m}=current();if(y<1900||y>2100)return;
-const poster=$('poster');poster.style.backgroundImage=state.background?`linear-gradient(rgba(0,0,0,${1-state.bgOpacity/100}),rgba(0,0,0,${1-state.bgOpacity/100})),url("${state.background}")`:'none';
+const poster=$('poster');poster.style.setProperty('--poster-ratio',(state.posterRatio||'4/5').replace('/', ' / '));poster.style.setProperty('--grid-height',(state.gridSize||58)+'%');poster.style.setProperty('--title-color',state.titleColor||'#fff');poster.style.setProperty('--label-color',state.labelColor||'#fff');poster.style.setProperty('--date-color',state.dateColor||'#fff');poster.dataset.template=state.template||'classic';poster.style.backgroundImage=state.background?`linear-gradient(rgba(0,0,0,${1-state.bgOpacity/100}),rgba(0,0,0,${1-state.bgOpacity/100})),url("${state.background}")`:'none';
 poster.style.backgroundColor=state.background?'#777':'#aaa';poster.style.backgroundSize=state.bgFit;poster.style.backgroundPosition='center';
 poster.style.setProperty('--grid-alpha',state.gridOpacity/100);
 $('posterTitle').textContent=state.title||' ';
@@ -134,7 +142,7 @@ const grid=$('days');grid.innerHTML='';grid.style.gridTemplateRows=`repeat(${row
 for(let i=0;i<rows*7;i++){const d=i-first+1,cell=document.createElement('div');cell.className='day';
 if(d<1||d>total){cell.classList.add('empty');grid.append(cell);continue}
 const k=dateKey(y,m,d);if(selected===k)cell.classList.add('selected');
-if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.style.objectFit=state.photoFit;cell.append(img)}
+if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.style.objectFit=state.photoFit;const off=state.photoOffsets?.[k]||{x:0,y:0};img.style.objectPosition=`${50+off.x}% ${50+off.y}%`;let drag=null;img.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,ox:off.x,oy:off.y};img.setPointerCapture(ev.pointerId);ev.preventDefault()});img.addEventListener('pointermove',ev=>{if(!drag)return;const r=img.getBoundingClientRect();const nx=Math.max(-50,Math.min(50,drag.ox+(ev.clientX-drag.x)/r.width*100));const ny=Math.max(-50,Math.min(50,drag.oy+(ev.clientY-drag.y)/r.height*100));img.style.objectPosition=`${50+nx}% ${50+ny}%`});img.addEventListener('pointerup',()=>{if(!drag)return;const pos=img.style.objectPosition.split(' ').map(v=>parseFloat(v)-50);state.photoOffsets[k]={x:pos[0]||0,y:pos[1]||0};drag=null;persist()});cell.append(img)}
 const number=document.createElement('span');number.className='number';number.textContent=d;cell.append(number);
 const hint=document.createElement('span');hint.className='hint';hint.textContent=state.photos[k]?'替换照片':'＋ 添加照片';cell.append(hint);
 cell.setAttribute('role','button');cell.setAttribute('tabindex','0');cell.setAttribute('aria-label',`${d}日，选择照片`);
@@ -156,22 +164,26 @@ $('year').onchange=()=>{selected=null;$('selectedDate').textContent='尚未选�
 $('titleInput').oninput=e=>{state.title=e.target.value;render();persist()};
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};
+$('template').onchange=e=>{state.template=e.target.value;render();persist()};
+$('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};
+$('gridSize').oninput=e=>{state.gridSize=Number(e.target.value);$('gridSizeLabel').textContent=state.gridSize+'%';render();persist()};
+['titleColor','labelColor','dateColor'].forEach(id=>$(id).oninput=e=>{state[id]=e.target.value;render();persist()});
 $('clearMonth').onclick=()=>{if(!confirm('清空当前月份的所有照片？'))return;const {y,m}=current();const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;Object.keys(state.photos).filter(k=>k.startsWith(prefix)).forEach(k=>delete state.photos[k]);render();persist()};
-$('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap'};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
+$('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},background:null,bgOpacity:100,bgFit:'cover',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',gridSize:58,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff'};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
 function imageFrom(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
-function drawCover(ctx,img,x,y,w,h,fit){if(fit==='contain'){const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}else{const s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s;ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h)}}
+function drawCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0}){if(fit==='contain'){const s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}else{const s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s,extraX=img.width-sw,extraY=img.height-sh,sx=extraX*(.5+(offset.x||0)/100),sy=extraY*(.5+(offset.y||0)/100);ctx.drawImage(img,Math.max(0,Math.min(extraX,sx)),Math.max(0,Math.min(extraY,sy)),sw,sh,x,y,w,h)}}
 $('export').onclick=async()=>{
 const btn=$('export');btn.disabled=true;btn.textContent='正在生成…';
 try{
 const {y,m}=current(),total=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,rows=Math.ceil((first+total)/7);
-const W=1680,cellW=W/7,cellH=190,top=260,H=top+rows*cellH,c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+const W=2000,ratio=(state.posterRatio||'4/5').split('/').map(Number),H=Math.round(W/(ratio[0]/ratio[1])),cellW=W/7,top=Math.round(H*.245),available=Math.max(120,H-top-Math.round(H*.055)),gridH=available*(state.gridSize||58)/100,cellH=gridH/rows,c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
 ctx.fillStyle='#aaa';ctx.fillRect(0,0,W,H);
 if(state.background){const bg=await imageFrom(state.background);const s=state.bgFit==='cover'?Math.max(W/bg.width,H/bg.height):Math.min(W/bg.width,H/bg.height),dw=bg.width*s,dh=bg.height*s;ctx.globalAlpha=state.bgOpacity/100;ctx.drawImage(bg,(W-dw)/2,(H-dh)/2,dw,dh);ctx.globalAlpha=1}
-ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#3338';ctx.shadowBlur=5;ctx.font='42px Arial, sans-serif';ctx.fillText(state.title,W/2,78);
-ctx.font='21px Arial,sans-serif';['mon','tue','wed','thu','fri','sat','sun'].forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW,190));ctx.shadowBlur=0;
+ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#3338';ctx.shadowBlur=5;ctx.fillStyle=state.titleColor||'#fff';ctx.font='42px Arial, sans-serif';ctx.fillText(state.title,W/2,Math.round(H*.105));
+ctx.fillStyle=state.labelColor||'#fff';ctx.font='21px Arial,sans-serif';['mon','tue','wed','thu','fri','sat','sun'].forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW,Math.round(H*.205)));ctx.shadowBlur=0;
 for(let i=0;i<rows*7;i++){const d=i-first+1,x=(i%7)*cellW,yy=top+Math.floor(i/7)*cellH;
-if(d>=1&&d<=total){const k=dateKey(y,m,d);if(state.photos[k]){const im=await imageFrom(state.photos[k]);ctx.save();ctx.beginPath();ctx.rect(x,yy,cellW,cellH);ctx.clip();drawCover(ctx,im,x,yy,cellW,cellH,state.photoFit);ctx.restore()}
-ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='27px Arial,sans-serif';ctx.shadowColor='#222';ctx.shadowBlur=5;ctx.fillText(d,x+13,yy+36);ctx.shadowBlur=0}
+if(d>=1&&d<=total){const k=dateKey(y,m,d);if(state.photos[k]){const im=await imageFrom(state.photos[k]);ctx.save();ctx.beginPath();ctx.rect(x,yy,cellW,cellH);ctx.clip();drawCover(ctx,im,x,yy,cellW,cellH,state.photoFit,state.photoOffsets?.[k]||{x:0,y:0});ctx.restore()}
+ctx.fillStyle=state.dateColor||'#fff';ctx.textAlign='left';ctx.font='27px Arial,sans-serif';ctx.shadowColor='#222';ctx.shadowBlur=5;ctx.fillText(d,x+13,yy+36);ctx.shadowBlur=0}
 ctx.strokeStyle=`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=1.5;ctx.strokeRect(x,yy,cellW,cellH)}
 const a=document.createElement('a');a.download=`${y}-${String(m+1).padStart(2,'0')}-recap.png`;a.href=c.toDataURL('image/png');a.click();
 }catch(e){alert('导出失败，请尝试减少图片数量或图片大小。')}finally{btn.disabled=false;btn.textContent='导出高清 PNG ↓'}

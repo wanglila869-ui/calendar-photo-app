@@ -1,0 +1,19 @@
+月历照片编辑器｜iPhone 主屏幕版（PWA）
+
+这个文件夹是可部署的 PWA 网站文件。iPhone 安装 PWA 必须先通过 HTTPS 地址访问一次；仅在“文件”App 中打开 HTML 文件不能安装为主屏幕 App。
+
+推荐部署方式（免费 GitHub Pages）：
+1. 在电脑浏览器打开 https://github.com 并登录/注册。
+2. 新建一个 Public repository，例如 calendar-recap。
+3. 将本文件夹内的所有文件和 icons 文件夹上传到仓库根目录（确保 index.html 在根目录）。
+4. 进入仓库 Settings → Pages。
+5. 在 Build and deployment 选择 Deploy from a branch；Branch 选 main，文件夹选 /(root)，保存。
+6. 等待 GitHub Pages 发布，复制生成的 https://用户名.github.io/calendar-recap/ 地址。
+7. 在 iPhone 的 Safari 打开该 HTTPS 地址，点击分享按钮 → 添加到主屏幕 → 添加。
+8. 从 iPhone 主屏幕图标打开。首次打开后会缓存应用文件，之后可离线使用。
+
+注意：
+- 仅把 PWA 网站代码上传到你自己的仓库，不要上传个人照片。
+- 照片和项目数据保存在 iPhone Safari 的本地 IndexedDB 中；删除主屏幕 App、清除 Safari 网站数据或更换设备可能导致数据丢失。重要作品请定期导出 PNG。
+- 本应用不是 App Store 原生应用，不需要安装描述文件。
+- 如只用 iPhone 操作，也可以在 GitHub 网站开启桌面版网页上传这些文件，但电脑操作更方便。

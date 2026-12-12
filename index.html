@@ -38,7 +38,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 .day img{touch-action:none;cursor:grab;transform:scale(var(--photo-zoom,1));transform-origin:center}.day img:active{cursor:grabbing}
 .poster-title[contenteditable=true],.weekdays span[contenteditable=true]{outline:1px dashed #ffffff99;outline-offset:3px;cursor:text;touch-action:manipulation}
 @media(max-width:850px){.panel h2{cursor:pointer}.panel h2:after{content:'⌄';font-size:15px;color:var(--muted);margin-left:8px}.panel.collapsed>:not(h2){display:none}.panel.collapsed h2:after{content:'＋'}}
-.day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3}
+.day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3;pointer-events:none}
 .day:hover .hint,.day.selected .hint{opacity:1}
 .day.selected{outline:2px solid #fff;outline-offset:-3px}
 .day.empty{cursor:default;background:transparent}

@@ -37,7 +37,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 .day{position:relative;min-width:0;min-height:0;aspect-ratio:auto;overflow:hidden;border-right:1px solid rgba(255,255,255,var(--grid-alpha));border-bottom:1px solid rgba(255,255,255,var(--grid-alpha));background:rgba(255,255,255,.035);cursor:pointer}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .day .number{position:absolute;z-index:2;top:7px;left:8px;color:var(--date-color,#fff);font-family:var(--date-font,Arial,sans-serif);font-size:var(--date-size,16px);text-shadow:0 1px 5px #222}
-.day img{touch-action:none;cursor:grab;transform:scale(var(--photo-zoom,1));transform-origin:center}.day img:active{cursor:grabbing}
+.day img{touch-action:none;cursor:grab;transform:translate(var(--photo-pan-x,0%),var(--photo-pan-y,0%)) scale(var(--photo-zoom,1));transform-origin:center;will-change:transform}.day img:active{cursor:grabbing}
 .poster-title[contenteditable=true],.weekdays span[contenteditable=true]{outline:1px dashed #ffffff99;outline-offset:3px;cursor:text;touch-action:manipulation}
 @media(max-width:850px){.panel h2{cursor:pointer}.panel h2:after{content:'⌄';font-size:15px;color:var(--muted);margin-left:8px}.panel.collapsed>:not(h2){display:none}.panel.collapsed h2:after{content:'＋'}}
 .day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3;pointer-events:none}
@@ -129,7 +129,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 <div class="mobile-dock" id="mobileDock">
 <div class="dock-grabber" id="dockGrabber" aria-label="上下拖动调整预览与工具栏高度"></div>
 <nav class="mobile-tabs" id="mobileTabs" aria-label="编辑功能分类">
-  <button type="button" class="active" data-panel="photos">照片</button>
+  <button type="button" class="active" data-panel="photos">每日照片</button>
   <button type="button" data-panel="background">背景</button>
   <button type="button" data-panel="layout">版式</button>
   <button type="button" data-panel="font">字体</button>
@@ -254,9 +254,9 @@ const weekdayEls=$('calendarMovable').querySelectorAll('.weekdays span');(state.
 for(let i=0;i<rows*7;i++){const d=i-first+1,cell=document.createElement('div');cell.className='day';
 if(d<1||d>total){cell.classList.add('empty');grid.append(cell);continue}
 const k=dateKey(y,m,d);if(selected===k)cell.classList.add('selected');
-if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.draggable=false;img.style.objectFit=state.photoFit;const off=state.photoOffsets?.[k]||{x:0,y:0};const zoom=Number(state.photoScales?.[k]||1);img.style.objectPosition=`${50+off.x}% ${50+off.y}%`;img.style.setProperty('--photo-zoom',zoom);cell.append(img)}
+if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.draggable=false;img.style.objectFit=state.photoFit;img.style.objectPosition='center center';const off=state.photoOffsets?.[k]||{x:0,y:0};const ox=Math.max(-50,Math.min(50,Number(off.x)||0)),oy=Math.max(-50,Math.min(50,Number(off.y)||0));const zoom=Number(state.photoScales?.[k]??1);img.style.setProperty('--photo-zoom',zoom);img.style.setProperty('--photo-pan-x',`${-ox*(zoom-1)}%`);img.style.setProperty('--photo-pan-y',`${-oy*(zoom-1)}%`);cell.append(img)}
 const number=document.createElement('span');number.className='number';number.textContent=d;cell.append(number);
-const hint=document.createElement('span');hint.className='hint';hint.textContent=state.photos[k]?'替换照片':'＋ 添加照片';cell.append(hint);
+if(!state.photos[k]){const hint=document.createElement('span');hint.className='hint';hint.textContent='＋ 添加照片';cell.append(hint)}
 cell.setAttribute('role','button');cell.setAttribute('tabindex','0');cell.setAttribute('aria-label',`${d}日，选择照片`);
 const choose=()=>{selected=k;$('selectedDate').textContent=`${y}年${m+1}月${d}日`;document.querySelectorAll('.day.selected').forEach(el=>el.classList.remove('selected'));cell.classList.add('selected');$('backgroundActions').hidden=true;if(state.photos[k]){$('photoActionTitle').textContent=`${m+1}月${d}日照片`;$('photoActions').hidden=false;updatePhotoControls()}else{$('photoActions').hidden=true;render();$('photoFile').click()}};
 cell.addEventListener('click',choose);cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
@@ -293,7 +293,7 @@ $('poster').addEventListener('click',e=>{if(e.target.closest('.calendar-movable'
 $('uploadPhoto').onclick=()=>{if(!selected){alert('请先点击日历中的一个日期方格');return}$('photoFile').click()};
 $('photoFile').onchange=async e=>{try{if(!selected)throw new Error('请先选择日期');state.photos[selected]=await readImage(e.target.files[0]);render();persist()}catch(err){if(err.message)alert(err.message)}e.target.value=''};
 $('removePhoto').onclick=()=>{if(!selected){alert('请先选择日期');return}delete state.photos[selected];render();persist()};
-function updateSelectedPhoto(){if(!selected||!state.photos[selected])return;state.photoScales=state.photoScales||{};state.photoOffsets=state.photoOffsets||{};const zoom=Number($('photoZoom').value);state.photoScales[selected]=zoom;state.photoOffsets[selected]={x:Number($('photoOffsetX').value),y:Number($('photoOffsetY').value)};$('photoZoomLabel').textContent=Math.round(zoom*100)+'%';$('photoOffsetXLabel').textContent=$('photoOffsetX').value;$('photoOffsetYLabel').textContent=$('photoOffsetY').value;render();persist()}
+function updateSelectedPhoto(){if(!selected||!state.photos[selected])return;state.photoScales=state.photoScales||{};state.photoOffsets=state.photoOffsets||{};const ox=Number($('photoOffsetX').value),oy=Number($('photoOffsetY').value);let zoom=Number($('photoZoom').value);if((ox!==0||oy!==0)&&zoom<1.2){zoom=1.2;$('photoZoom').value='1.2'}state.photoScales[selected]=zoom;state.photoOffsets[selected]={x:ox,y:oy};$('photoZoomLabel').textContent=Math.round(zoom*100)+'%';$('photoOffsetXLabel').textContent=$('photoOffsetX').value;$('photoOffsetYLabel').textContent=$('photoOffsetY').value;render();persist()}
 ['photoZoom','photoOffsetX','photoOffsetY'].forEach(id=>$(id).addEventListener('input',updateSelectedPhoto));
 $('resetPhotoAdjust').onclick=()=>{if(!selected)return;delete state.photoScales[selected];delete state.photoOffsets[selected];render();persist()};
 $('month').onchange=()=>{selected=null;$('selectedDate').textContent='尚未选择日期';render()};
@@ -336,6 +336,7 @@ $('clearMonth').onclick=()=>{if(!confirm('清空当前月份的所有照片？')
 $('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},photoScales:{},weekdays:['mon','tue','wed','thu','fri','sat','sun'],background:null,bgOpacity:100,bgFit:'cover',bgScale:1,bgOffset:{x:0,y:0},canvasColor:'#aaaaaa',gridOpacity:100,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',cellRatio:'1/1',gridSize:58,gridX:0,gridY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
 function imageFrom(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 function drawCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0},zoom=1){const base=fit==='contain'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),s=base*zoom,dw=img.width*s,dh=img.height*s;if(fit==='contain'||zoom<1){const dx=x+(w-dw)/2+(offset.x||0)*w/200,dy=y+(h-dh)/2+(offset.y||0)*h/200;ctx.drawImage(img,dx,dy,dw,dh)}else{const sw=w/s,sh=h/s,extraX=img.width-sw,extraY=img.height-sh,sx=extraX*(.5+(offset.x||0)/200),sy=extraY*(.5+(offset.y||0)/200);ctx.drawImage(img,Math.max(0,Math.min(extraX,sx)),Math.max(0,Math.min(extraY,sy)),sw,sh,x,y,w,h)}}
+function drawPhotoCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0},zoom=1){const ox=Math.max(-50,Math.min(50,Number(offset.x)||0)),oy=Math.max(-50,Math.min(50,Number(offset.y)||0));const base=fit==='contain'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),s=base*zoom,dw=img.width*s,dh=img.height*s;const dx=x+(w-dw)/2-ox*(zoom-1)*w/100,dy=y+(h-dh)/2-oy*(zoom-1)*h/100;ctx.drawImage(img,dx,dy,dw,dh)}
 $('export').onclick=async()=>{
 const btn=$('export'),format=$('exportFormat').value;btn.disabled=true;btn.textContent='正在生成…';
 try{
@@ -346,7 +347,7 @@ if(state.background){const bg=await imageFrom(state.background);ctx.save();ctx.g
 const font=activeFont();if(state.fontData)await document.fonts.load(`42px '${state.fontName||'ImportedCalendarFont'}'`);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#3338';ctx.shadowBlur=5;ctx.fillStyle=state.titleColor||'#fff';ctx.font=`${Math.round((state.titleSize||25)*1.68)}px ${font}`;ctx.fillText(state.title,W/2,Math.round(H*.105));
 ctx.fillStyle=state.labelColor||'#fff';ctx.font=`${Math.round((state.labelSize||14)*1.5)}px ${font}`;(state.weekdays||['mon','tue','wed','thu','fri','sat','sun']).forEach((v,i)=>ctx.fillText(v,(i+.5)*cellW+W*.04+gridOffsetX,Math.round(H*.205)+gridOffsetY));ctx.shadowBlur=0;
 for(let i=0;i<rows*7;i++){const d=i-first+1,x=W*.04+(i%7)*cellW+gridOffsetX,yy=top+Math.floor(i/7)*cellH;
-if(d>=1&&d<=total){const k=dateKey(y,m,d);if(state.photos[k]){const im=await imageFrom(state.photos[k]);ctx.save();ctx.beginPath();ctx.rect(x,yy,cellW,cellH);ctx.clip();drawCover(ctx,im,x,yy,cellW,cellH,state.photoFit,state.photoOffsets?.[k]||{x:0,y:0},state.photoScales?.[k]||1);ctx.restore()}
+if(d>=1&&d<=total){const k=dateKey(y,m,d);if(state.photos[k]){const im=await imageFrom(state.photos[k]);ctx.save();ctx.beginPath();ctx.rect(x,yy,cellW,cellH);ctx.clip();drawPhotoCover(ctx,im,x,yy,cellW,cellH,state.photoFit,state.photoOffsets?.[k]||{x:0,y:0},state.photoScales?.[k]||1);ctx.restore()}
 ctx.fillStyle=state.dateColor||'#fff';ctx.textAlign='left';ctx.font=`${Math.round((state.dateSize||16)*1.7)}px ${font}`;ctx.shadowColor='#222';ctx.shadowBlur=5;ctx.fillText(d,x+13,yy+36);ctx.shadowBlur=0}
 ctx.strokeStyle=`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=1.5;ctx.strokeRect(x,yy,cellW,cellH)}
 const mime=format==='jpg'?'image/jpeg':'image/png',ext=format==='jpg'?'jpg':'png',filename=`${y}-${String(m+1).padStart(2,'0')}-recap.${ext}`;

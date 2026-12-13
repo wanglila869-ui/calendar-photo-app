@@ -85,6 +85,14 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 }
 @media(max-width:560px){.app{padding-top:env(safe-area-inset-top)}.poster{padding-left:7px;padding-right:7px}.day .number{top:3px;left:4px}.toolbar .control,.toolbar button{padding:7px 8px;font-size:11px}}
 
+
+/* 版式面板按调整对象分组，组内控件连续排列 */
+.layout-group{padding:10px 0 7px;border-bottom:1px solid var(--line)}
+.layout-group h3{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#6f7d52}
+.layout-group:first-of-type{padding-top:4px}
+.layout-group .field:first-of-type{margin-top:6px}
+.layout-group.reset-group{border-bottom:0;padding-top:14px}
+
 </style>
 </head>
 <body>
@@ -137,21 +145,48 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
   </section>
   <section class="panel" data-category="layout">
     <h2><span>版式设置</span><span class="step">03 / LAYOUT</span></h2>
-    <div class="field"><label for="titleInput">标题文字（点击下方输入即可修改）</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
-    <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
-    <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
-    <div class="field"><label for="template">日历模板</label><select id="template"><option value="classic">经典留白</option><option value="editorial">杂志编辑风</option><option value="minimal">极简细线</option></select></div>
-    <div class="field"><label for="posterRatio">整体画布比例</label><select id="posterRatio"><option value="3/4">3:4 竖版</option><option value="4/5" selected>4:5 竖版</option><option value="2/3">2:3 海报</option><option value="9/16">9:16 手机屏幕</option><option value="1/1">1:1 正方形</option><option value="4/3">4:3 横版</option><option value="16/9">16:9 横屏</option></select></div>
-    <div class="field"><label for="cellRatio">单个日期格比例</label><select id="cellRatio"><option value="1/1">1:1 正方形</option><option value="2/3">2:3 竖版</option><option value="3/2">3:2 横版</option><option value="4/5">4:5 竖版</option><option value="5/4">5:4 横版</option><option value="16/9">16:9 横版</option></select><p class="note">调整每一个日期小格的宽高比例。所有日期格同步变化，日历网格整体高度会根据单格比例和当月周数自动适配。</p></div>
-    <div class="field"><label for="gridSize">网格整体大小 <span id="gridSizeLabel">58%</span></label><input id="gridSize" type="range" min="35" max="78" value="58"></div>
-    <div class="field"><label for="titleColor">标题颜色</label><input id="titleColor" type="color" value="#ffffff"></div>
-    <div class="field"><label for="labelColor">星期文字颜色</label><input id="labelColor" type="color" value="#ffffff"></div>
-    <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
-    <div class="field"><label for="titleSize">标题字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div>
-    <div class="field"><label for="labelSize">星期字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div>
-    <div class="field"><label for="dateSize">日期字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div>
-    <button id="resetAll" class="full">重置全部内容</button>
-    <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
+
+    <div class="layout-group">
+      <h3>画布与模板</h3>
+      <div class="field"><label for="template">日历模板</label><select id="template"><option value="classic">经典留白</option><option value="editorial">杂志编辑风</option><option value="minimal">极简细线</option></select></div>
+      <div class="field"><label for="posterRatio">整体画布比例</label><select id="posterRatio"><option value="3/4">3:4 竖版</option><option value="4/5" selected>4:5 竖版</option><option value="2/3">2:3 海报</option><option value="9/16">9:16 手机屏幕</option><option value="1/1">1:1 正方形</option><option value="4/3">4:3 横版</option><option value="16/9">16:9 横屏</option></select></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>日历网格</h3>
+      <div class="field"><label for="gridSize">网格整体大小 <span id="gridSizeLabel">58%</span></label><input id="gridSize" type="range" min="35" max="78" value="58"></div>
+      <div class="field"><label for="cellRatio">单个日期格比例</label><select id="cellRatio"><option value="1/1">1:1 正方形</option><option value="2/3">2:3 竖版</option><option value="3/2">3:2 横版</option><option value="4/5">4:5 竖版</option><option value="5/4">5:4 横版</option><option value="16/9">16:9 横版</option></select><p class="note">所有日期格同步变化，网格整体高度会根据单格比例和当月周数自动适配。</p></div>
+      <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>标题文字</h3>
+      <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
+      <div class="field"><label for="titleColor">标题颜色</label><input id="titleColor" type="color" value="#ffffff"></div>
+      <div class="field"><label for="titleSize">标题字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>星期栏文字</h3>
+      <div class="field"><label for="labelColor">星期文字颜色</label><input id="labelColor" type="color" value="#ffffff"></div>
+      <div class="field"><label for="labelSize">星期字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>日期数字</h3>
+      <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
+      <div class="field"><label for="dateSize">日期字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>照片显示</h3>
+      <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
+    </div>
+
+    <div class="layout-group reset-group">
+      <button id="resetAll" class="full">重置全部内容</button>
+      <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
+    </div>
   </section>
   <section class="panel" data-category="font">
     <h2><span>字体样式与导入</span><span class="step">04 / TYPOGRAPHY</span></h2>

@@ -26,6 +26,7 @@ h1{font-size:26px;font-weight:500;letter-spacing:.02em;margin:7px 0 0}.save-stat
 button.primary{background:var(--accent);color:white;border-color:var(--accent)}
 button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allowed}
 .poster{position:relative;overflow:hidden;isolation:isolate;touch-action:none;overscroll-behavior:none;aspect-ratio:var(--poster-ratio,4/5);min-height:420px;padding:clamp(18px,3vw,36px) clamp(12px,3vw,34px) 24px;background:#777;background-size:cover;background-position:center;touch-action:none}.background-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}.background-layer img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(var(--bg-zoom,1));transform-origin:center;will-change:transform;user-select:none;-webkit-user-drag:none}.background-layer:after{content:"";position:absolute;inset:0;background:#000;opacity:calc(1 - var(--bg-opacity,1));pointer-events:none}
+.background-actions{position:absolute;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:8px;min-width:190px;padding:12px;background:rgba(255,255,255,.97);border:1px solid #d9d5cc;border-radius:12px;box-shadow:0 8px 28px #0003;backdrop-filter:blur(12px)}.background-actions[hidden]{display:none}.background-actions .action-title{font-size:12px;color:#777;text-align:center;padding:2px 4px 4px}.background-actions button{width:100%;text-align:center;padding:10px 12px;border-radius:8px}.background-actions button.primary{background:var(--accent);color:#fff}
 .poster:before{content:"";position:absolute;inset:0;background:var(--bg-overlay,transparent);z-index:-1}
 .poster-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}.calendar-movable{position:relative;width:calc(100% * var(--grid-scale,1));transform:translate3d(var(--grid-x,0%),var(--grid-y,0%),0);transform-origin:top left;touch-action:none;user-select:none;-webkit-user-select:none}.move-handle{position:absolute;z-index:30;top:8px;right:8px;background:#222b;color:#fff;border:1px solid #ffffff88;border-radius:7px;padding:9px 12px;font-size:12px;font-weight:600;backdrop-filter:blur(5px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.move-handle.active{background:#5c594f;cursor:grabbing}.calendar-movable{will-change:transform}.font-preview{font-size:11px;color:var(--muted);line-height:1.5}
 .poster-title{text-align:center;color:var(--title-color,#fff);text-shadow:0 1px 5px #3338;font-family:var(--title-font,Georgia,serif);font-size:var(--title-size,25px);font-weight:400;letter-spacing:.02em;margin:0 0 44px;outline:none}
@@ -112,6 +113,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
   </div>
   <section class="poster" id="poster" aria-label="月历画布；点击空白背景可上传或替换，双指捏合可缩放背景">
     <div class="background-layer" id="backgroundLayer"></div>
+    <div class="background-actions" id="backgroundActions" hidden role="dialog" aria-label="背景图片功能选择"><div class="action-title">背景图片</div><button type="button" class="primary" id="bgActionReplace">替换图片</button><button type="button" id="bgActionAdjust">调整背景</button><button type="button" id="bgActionRemove">移除背景</button><button type="button" id="bgActionCancel">取消</button></div>
     <div class="poster-content">
       <div class="poster-title" id="posterTitle">july recap</div>
       <div class="calendar-movable" id="calendarMovable">
@@ -159,6 +161,8 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
       <button type="button" id="resetPhotoAdjust">重置当前照片</button>
     </div>
     <p class="note">先选择一个日期格，再调整该格照片的缩放和取景位置；调整只影响当前格，不会改变其他照片。</p>
+    <h3>照片显示</h3>
+    <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
   </section>
   <section class="panel" data-category="layout">
     <h2><span>版式设置</span><span class="step">03 / LAYOUT</span></h2>
@@ -193,11 +197,6 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
       <h3>日期数字</h3>
       <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
       <div class="field"><label for="dateSize">日期字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div>
-    </div>
-
-    <div class="layout-group">
-      <h3>照片显示</h3>
-      <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
     </div>
 
     <div class="layout-group reset-group">
@@ -265,6 +264,11 @@ function readImage(file){return new Promise((resolve,reject)=>{if(!file||!file.t
 $('uploadBg').onclick=()=>$('bgFile').click();
 $('bgFile').onchange=async e=>{try{if(!e.target.files[0])return;state.background=await readImage(e.target.files[0]);state.bgScale=1;state.bgOffset={x:0,y:0};render();applySettings();persist()}catch(err){alert(err.message)}e.target.value=''};
 $('removeBg').onclick=()=>{state.background=null;state.bgOpacity=100;state.bgScale=1;state.bgOffset={x:0,y:0};applySettings();render();persist()};
+$('bgActionReplace').onclick=()=>{$('backgroundActions').hidden=true;$('bgFile').click()};
+$('bgActionAdjust').onclick=()=>{$('backgroundActions').hidden=true;activatePanel('background')};
+$('bgActionRemove').onclick=()=>{$('backgroundActions').hidden=true;$('removeBg').click()};
+$('bgActionCancel').onclick=()=>{$('backgroundActions').hidden=true};
+document.addEventListener('click',e=>{if(!e.target.closest('#backgroundActions')&&!e.target.closest('#poster'))$('backgroundActions').hidden=true});
 $('bgOpacity').oninput=e=>{state.bgOpacity=Number(e.target.value);$('bgOpacityLabel').textContent=state.bgOpacity+'%';render();persist()};
 $('bgFit').onchange=e=>{state.bgFit=e.target.value;render();persist()};
 $('bgScaleControl').oninput=e=>{state.bgScale=Math.max(.01,Number(e.target.value));$('bgScaleLabel').textContent=Math.round(state.bgScale*100)+'%';poster.style.setProperty('--bg-zoom',String(state.bgScale));persist()};
@@ -278,7 +282,7 @@ $('poster').addEventListener('pointerup',finishBgGesture,true);$('poster').addEv
 // iOS Safari/PWA 兼容：阻止预览画布内的双指手势触发网页视口缩放；只在背景区域由上方 pointer 手势更新背景比例。
 $('poster').addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
 $('poster').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});$('poster').addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
-$('poster').addEventListener('click',e=>{if(e.target.closest('.calendar-movable'))return;if(bgSuppressClick){e.preventDefault();e.stopImmediatePropagation();bgSuppressClick=false;return}$('bgFile').click()},true);
+$('poster').addEventListener('click',e=>{if(e.target.closest('.calendar-movable')||e.target.closest('#backgroundActions'))return;if(bgSuppressClick){e.preventDefault();e.stopImmediatePropagation();bgSuppressClick=false;return}if(state.background){$('backgroundActions').hidden=false}else{$('bgFile').click()}},true);
 $('uploadPhoto').onclick=()=>{if(!selected){alert('请先点击日历中的一个日期方格');return}$('photoFile').click()};
 $('photoFile').onchange=async e=>{try{if(!selected)throw new Error('请先选择日期');state.photos[selected]=await readImage(e.target.files[0]);render();persist()}catch(err){if(err.message)alert(err.message)}e.target.value=''};
 $('removePhoto').onclick=()=>{if(!selected){alert('请先选择日期');return}delete state.photos[selected];render();persist()};

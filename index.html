@@ -57,6 +57,34 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 .footer-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:13px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.poster{min-height:0;padding-top:28px}.poster-title{margin-bottom:30px}.weekdays{margin-bottom:28px}}
 @media(max-width:560px){.app{padding:17px 12px 35px}header{align-items:flex-start;flex-direction:column;margin-bottom:16px}h1{font-size:22px}.sidebar{grid-template-columns:1fr}.poster{padding:22px 8px 18px}.poster-title{margin-bottom:24px}.weekdays{margin-bottom:22px}.day{aspect-ratio:auto}.day .number{top:4px;left:5px}.toolbar .control{padding:8px}.toolbar button{padding:8px}}
+
+/* Mobile editor: fixed live preview + horizontally switchable bottom tool dock */
+.mobile-tabs{display:none}
+@media(max-width:850px){
+ html,body{height:100%;overflow:hidden}
+ .app{height:100dvh;min-height:0;padding:env(safe-area-inset-top) 0 0;display:flex;flex-direction:column;overflow:hidden}
+ header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;margin:0;min-height:38px}
+ header .eyebrow{display:none} header h1{font-size:15px;margin:0;font-weight:600} header .save-state{font-size:10px}
+ .layout{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:0;overflow:hidden}
+ .preview-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px 8px;overflow:hidden}
+ .toolbar{width:100%;flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 7px;overflow-x:auto;scrollbar-width:none}
+ .toolbar::-webkit-scrollbar{display:none}.toolbar .month-select{min-width:94px;flex:1}.toolbar .year-input{width:66px;flex:0 0 66px}.toolbar #clearMonth{display:none}.toolbar #exportFormat{min-width:92px;flex:0 0 auto}.toolbar #export{flex:0 0 auto;white-space:nowrap}
+ .poster{flex:0 1 auto;width:auto;height:100%;max-width:100%;max-height:100%;min-height:0;aspect-ratio:var(--poster-ratio,4/5);margin:auto;padding:clamp(10px,2.8vw,20px) 8px 12px}
+ .poster-content{min-height:0}.poster-title{font-size:clamp(15px,4vw,var(--title-size,25px));margin-bottom:clamp(12px,3vh,24px)}
+ .weekdays{margin-bottom:clamp(12px,3vh,22px)}
+ .footer-note{display:none}
+ .sidebar{display:block;flex:0 0 auto;width:100%;height:clamp(220px,32dvh,290px);padding:0 0 env(safe-area-inset-bottom);background:#f7f6f2;border-top:1px solid var(--line);overflow:hidden}
+ .mobile-tabs{display:flex;align-items:center;gap:8px;width:100%;height:48px;padding:0 14px;overflow-x:auto;white-space:nowrap;background:#fffefa;border-bottom:1px solid var(--line);scrollbar-width:none;overscroll-behavior-x:contain}
+ .mobile-tabs::-webkit-scrollbar{display:none}.mobile-tabs button{flex:0 0 auto;border:0;background:transparent;border-radius:0;padding:12px 14px 10px;color:#777;font-size:14px;border-bottom:3px solid transparent}
+ .mobile-tabs button.active{color:var(--ink);font-weight:650;border-bottom-color:#a6e900}
+ .sidebar .panel{display:none;height:calc(100% - 48px);overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:0;padding:12px 16px 18px;background:#f7f6f2}
+ .sidebar .panel.active{display:block}.sidebar .panel h2{font-size:13px;margin:0 0 8px}.sidebar .panel h2:after{display:none}
+ .sidebar .field{margin:8px 0;gap:5px}.sidebar .field label{font-size:11px}.sidebar .field input[type=text],.sidebar .field input[type=number],.sidebar .field select{padding:8px}
+ .sidebar .note{font-size:10px;margin:6px 0}.sidebar .row{gap:7px}.sidebar .row button{padding:8px 10px}
+ .selected-date{margin-bottom:7px;font-size:12px}
+}
+@media(max-width:560px){.app{padding-top:env(safe-area-inset-top)}.poster{padding-left:7px;padding-right:7px}.day .number{top:3px;left:4px}.toolbar .control,.toolbar button{padding:7px 8px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -82,8 +110,14 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
   </section>
   <div class="footer-note">点击日期方格可添加或替换照片；按住星期栏或日期网格任意位置并拖动，可移动整个日历网格。导出时可选择 PNG 或 JPG；iPhone 会弹出系统分享面板，请选择“存储图像”保存到照片 App。</div>
 </main>
+<nav class="mobile-tabs" id="mobileTabs" aria-label="编辑功能分类">
+  <button type="button" class="active" data-panel="photos">照片</button>
+  <button type="button" data-panel="background">背景</button>
+  <button type="button" data-panel="layout">版式</button>
+  <button type="button" data-panel="font">字体</button>
+</nav>
 <aside class="sidebar">
-  <section class="panel">
+  <section class="panel" data-category="background">
     <h2><span>背景图层</span><span class="step">01 / BACKGROUND</span></h2>
     <div class="row">
       <button class="primary" id="uploadBg">上传 / 替换背景</button>
@@ -94,14 +128,14 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <div class="field"><label for="bgOpacity">背景透明度 <span id="bgOpacityLabel">100%</span></label><input id="bgOpacity" type="range" min="0" max="100" value="100"></div>
     <p class="note">背景独立于日历照片，可随时更换或移除。</p>
   </section>
-  <section class="panel">
+  <section class="panel" data-category="photos">
     <h2><span>每日照片</span><span class="step">02 / PHOTOS</span></h2>
     <p class="selected-date" id="selectedDate">尚未选择日期</p>
     <div class="row"><button class="primary" id="uploadPhoto">上传 / 替换照片</button><button id="removePhoto">删除照片</button></div>
     <input class="file-input" id="photoFile" type="file" accept="image/*">
     <p class="note">每个日期独立保存。再次点击同一格即可替换照片。</p>
   </section>
-  <section class="panel">
+  <section class="panel" data-category="layout">
     <h2><span>版式设置</span><span class="step">03 / LAYOUT</span></h2>
     <div class="field"><label for="titleInput">标题文字（点击下方输入即可修改）</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
     <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
@@ -119,7 +153,7 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
     <button id="resetAll" class="full">重置全部内容</button>
     <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
   </section>
-  <section class="panel">
+  <section class="panel" data-category="font">
     <h2><span>字体样式与导入</span><span class="step">04 / TYPOGRAPHY</span></h2>
     <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
     <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
@@ -182,8 +216,11 @@ $('titleInput').oninput=e=>{state.title=e.target.value;render();persist()};
 $('posterTitle').setAttribute('contenteditable','true');$('posterTitle').setAttribute('spellcheck','false');$('posterTitle').addEventListener('input',()=>{$('titleInput').value=$('posterTitle').textContent;state.title=$('posterTitle').textContent;persist()});$('posterTitle').addEventListener('blur',()=>{state.title=$('posterTitle').textContent;$('titleInput').value=state.title;persist()});
 document.querySelectorAll('.weekdays span').forEach((el,i)=>{el.addEventListener('input',()=>{state.weekdays=Array.from(document.querySelectorAll('.weekdays span')).map(x=>x.textContent);persist()});el.addEventListener('click',e=>e.stopPropagation())});
 $('posterTitle').addEventListener('click',e=>e.stopPropagation());
-// 手机端折叠设置面板，减少页面纵向长度；每日照片面板默认展开。
-if(matchMedia('(max-width:850px)').matches){document.querySelectorAll('.sidebar .panel').forEach((panel,i)=>{if(i!==1)panel.classList.add('collapsed');panel.querySelector('h2').addEventListener('click',()=>panel.classList.toggle('collapsed'))})}
+// 手机端底部分类工具栏：图片预览保持固定，切换分类时只更换下方设置面板。
+const mobileTabs=$('mobileTabs');
+function activatePanel(name){document.querySelectorAll('.sidebar .panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.category===name));mobileTabs.querySelectorAll('button').forEach(tab=>tab.classList.toggle('active',tab.dataset.panel===name));}
+mobileTabs.querySelectorAll('button').forEach(tab=>tab.addEventListener('click',()=>activatePanel(tab.dataset.panel)));
+activatePanel('photos');
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};
 $('template').onchange=e=>{state.template=e.target.value;render();persist()};

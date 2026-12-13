@@ -254,11 +254,11 @@ const weekdayEls=$('calendarMovable').querySelectorAll('.weekdays span');(state.
 for(let i=0;i<rows*7;i++){const d=i-first+1,cell=document.createElement('div');cell.className='day';
 if(d<1||d>total){cell.classList.add('empty');grid.append(cell);continue}
 const k=dateKey(y,m,d);if(selected===k)cell.classList.add('selected');
-if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.style.objectFit=state.photoFit;const off=state.photoOffsets?.[k]||{x:0,y:0};let zoom=Number(state.photoScales?.[k]||1);img.style.objectPosition=`${50+off.x}% ${50+off.y}%`;img.style.setProperty('--photo-zoom',zoom);img.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();selected=k;$('selectedDate').textContent=`${y}年${m+1}月${d}日`;$('photoActionTitle').textContent=`${m+1}月${d}日照片`;$('backgroundActions').hidden=true;$('photoActions').hidden=false;updatePhotoControls()});cell.append(img)}
+if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.draggable=false;img.style.objectFit=state.photoFit;const off=state.photoOffsets?.[k]||{x:0,y:0};const zoom=Number(state.photoScales?.[k]||1);img.style.objectPosition=`${50+off.x}% ${50+off.y}%`;img.style.setProperty('--photo-zoom',zoom);cell.append(img)}
 const number=document.createElement('span');number.className='number';number.textContent=d;cell.append(number);
 const hint=document.createElement('span');hint.className='hint';hint.textContent=state.photos[k]?'替换照片':'＋ 添加照片';cell.append(hint);
 cell.setAttribute('role','button');cell.setAttribute('tabindex','0');cell.setAttribute('aria-label',`${d}日，选择照片`);
-const choose=()=>{selected=k;$('selectedDate').textContent=`${y}年${m+1}月${d}日`;render();if(state.photos[k]){$('photoActionTitle').textContent=`${m+1}月${d}日照片`;$('backgroundActions').hidden=true;$('photoActions').hidden=false;updatePhotoControls()}else{$('photoActions').hidden=true;$('photoFile').click()}};
+const choose=()=>{selected=k;$('selectedDate').textContent=`${y}年${m+1}月${d}日`;document.querySelectorAll('.day.selected').forEach(el=>el.classList.remove('selected'));cell.classList.add('selected');$('backgroundActions').hidden=true;if(state.photos[k]){$('photoActionTitle').textContent=`${m+1}月${d}日照片`;$('photoActions').hidden=false;updatePhotoControls()}else{$('photoActions').hidden=true;render();$('photoFile').click()}};
 cell.addEventListener('click',choose);cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
 grid.append(cell)}
 updatePhotoControls();
@@ -272,7 +272,7 @@ $('bgActionAdjust').onclick=()=>{$('backgroundActions').hidden=true;activatePane
 $('bgActionRemove').onclick=()=>{$('backgroundActions').hidden=true;$('removeBg').click()};
 $('bgActionCancel').onclick=()=>{$('backgroundActions').hidden=true};
 $('photoActionReplace').onclick=()=>{$('photoActions').hidden=true;$('photoFile').click()};
-$('photoActionCrop').onclick=()=>{$('photoActions').hidden=true;activatePanel('photos');updatePhotoControls();$('photoAdjust').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('photoActionCrop').onclick=()=>{ $('photoActions').hidden=true; activatePanel('photos'); updatePhotoControls(); const adjust=$('photoAdjust'),panel=document.querySelector('.sidebar .panel[data-category="photos"]'); if(adjust&&panel){adjust.hidden=false; const top=adjust.offsetTop-panel.offsetTop-8; if(panel.scrollHeight>panel.clientHeight)panel.scrollTo({top:Math.max(0,top),behavior:'smooth'}); adjust.scrollIntoView({behavior:'smooth',block:'nearest'}); } };
 $('photoActionRemove').onclick=()=>{$('photoActions').hidden=true;$('removePhoto').click()};
 $('photoActionCancel').onclick=()=>{$('photoActions').hidden=true};
 document.addEventListener('click',e=>{if(!e.target.closest('#backgroundActions')&&!e.target.closest('#poster'))$('backgroundActions').hidden=true;if(!e.target.closest('#photoActions')&&!e.target.closest('#poster'))$('photoActions').hidden=true});

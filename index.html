@@ -39,6 +39,12 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 .day .number{position:absolute;z-index:2;top:7px;left:8px;color:var(--date-color,#fff);font-family:var(--date-font,Arial,sans-serif);font-size:var(--date-size,16px);text-shadow:0 1px 5px #222}
 .day img{touch-action:none;cursor:grab;transform:translate(var(--photo-pan-x,0%),var(--photo-pan-y,0%)) scale(var(--photo-zoom,1));transform-origin:center;will-change:transform}.day img:active{cursor:grabbing}
 .poster-title[contenteditable=true],.weekdays span[contenteditable=true]{outline:1px dashed #ffffff99;outline-offset:3px;cursor:text;touch-action:manipulation}
+/* iPhone PWA text editing: enlarge only the active text target. A 16px minimum prevents iOS Safari's automatic whole-viewport zoom on small editable text. */
+.poster-title[contenteditable=true]:focus,.weekdays span[contenteditable=true]:focus{position:relative;z-index:45;font-size:max(16px,1em);zoom:1.08;outline:1px dashed #ffffffcc;outline-offset:4px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.weekdays span[contenteditable=true]:focus{font-size:max(16px,var(--label-size,14px));zoom:1.12}
+body.calendar-text-editing{overscroll-behavior:none}
+body.calendar-text-editing .poster{overflow:hidden}
+
 @media(max-width:850px){.panel h2{cursor:pointer}.panel h2:after{content:'⌄';font-size:15px;color:var(--muted);margin-left:8px}.panel.collapsed>:not(h2){display:none}.panel.collapsed h2:after{content:'＋'}}
 .day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3;pointer-events:none}
 .day:hover .hint,.day.selected .hint{opacity:1}
@@ -303,6 +309,9 @@ $('resetPhotoAdjust').onclick=()=>{if(!selected)return;delete state.photoScales[
 $('month').onchange=()=>{selected=null;$('selectedDate').textContent='尚未选择日期';render()};
 $('year').onchange=()=>{selected=null;$('selectedDate').textContent='尚未选择日期';render()};
 $('titleInput').oninput=e=>{state.title=e.target.value;render();persist()};
+// 编辑状态只放大当前文字目标，不缩放页面视口；失焦后立即恢复原始排版，页面仍可由用户手动捏合缩放。
+document.addEventListener('focusin',e=>{if(e.target.matches('.poster-title[contenteditable="true"],.weekdays span[contenteditable="true"]'))document.body.classList.add('calendar-text-editing')});
+document.addEventListener('focusout',e=>{if(e.target.matches('.poster-title[contenteditable="true"],.weekdays span[contenteditable="true"]'))requestAnimationFrame(()=>{if(!document.activeElement?.matches('.poster-title[contenteditable="true"],.weekdays span[contenteditable="true"]'))document.body.classList.remove('calendar-text-editing')})});
 $('posterTitle').setAttribute('contenteditable','true');$('posterTitle').setAttribute('spellcheck','false');$('posterTitle').addEventListener('input',()=>{$('titleInput').value=$('posterTitle').textContent;state.title=$('posterTitle').textContent;persist()});$('posterTitle').addEventListener('blur',()=>{state.title=$('posterTitle').textContent;$('titleInput').value=state.title;persist()});
 document.querySelectorAll('.weekdays span').forEach((el,i)=>{el.addEventListener('input',()=>{state.weekdays=Array.from(document.querySelectorAll('.weekdays span')).map(x=>x.textContent);persist()});el.addEventListener('click',e=>e.stopPropagation())});
 $('posterTitle').addEventListener('click',e=>e.stopPropagation());

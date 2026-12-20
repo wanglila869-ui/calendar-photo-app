@@ -13,7 +13,7 @@
 <title>月历照片编辑器</title>
 <style>
 :root{--ink:#292824;--muted:#817e76;--line:#d9d5cc;--paper:#f7f6f2;--panel:#fffefa;--accent:#3b3933}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:24px 20px 50px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
 .eyebrow{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
@@ -64,14 +64,15 @@ body.calendar-text-editing .poster{overflow:hidden}
 /* 纸张月历模板：独立纸张底板，不改变其他模板 */
 .paper-sheet{display:none;position:absolute;z-index:2;left:calc(5% + var(--paper-x,0%));width:90%;top:calc(22% + var(--paper-y,0%));height:75%;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background-color:#f5f1e8;background-image:radial-gradient(ellipse at 18% 22%,rgba(160,145,120,.08),transparent 38%),radial-gradient(ellipse at 82% 76%,rgba(170,155,130,.07),transparent 42%),repeating-linear-gradient(8deg,rgba(120,105,80,.018) 0px,rgba(120,105,80,.018) 1px,transparent 1px,transparent 4px);box-shadow:0 7px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.12);}
 .paper-sheet:active{cursor:grabbing}.paper-sheet:before{content:"";position:absolute;top:-12px;left:44%;width:12%;height:27px;background:rgba(218,211,190,.88);box-shadow:0 1px 3px #0002;transform:rotate(-1deg)}
-.paper-heading{display:none;align-items:center;justify-content:space-between;gap:10px;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);font-weight:400;line-height:1;margin:0 0 5%;padding:0;letter-spacing:-.035em}.paper-heading #paperMonthNumber,.paper-heading #paperMonthName{flex:0 0 auto}.paper-heading #paperMonthNumber{color:var(--paper-number-color,#171613);font-family:var(--paper-number-font,Georgia,serif);font-size:var(--paper-number-size,32px);font-weight:400;line-height:1}.paper-heading #paperMonthName{color:var(--paper-month-name-color,#171613);font-family:var(--paper-month-name-font,Georgia,serif);font-size:var(--paper-month-name-size,16px);font-weight:400;line-height:1}
+.paper-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);font-weight:400;line-height:1;margin:0 0 5%;padding:0;letter-spacing:-.035em}.paper-heading #paperMonthNumber,.paper-heading #paperMonthName{flex:0 0 auto}.paper-heading #paperMonthNumber{color:var(--paper-number-color,#171613);font-family:var(--paper-number-font,Georgia,serif);font-size:var(--paper-number-size,32px);font-weight:400;line-height:1}.paper-heading #paperMonthName{color:var(--paper-month-name-color,#171613);font-family:var(--paper-month-name-font,Georgia,serif);font-size:var(--paper-month-name-size,16px);font-weight:400;line-height:1}
 .poster[data-template="paper"] .paper-sheet{display:block}
 .poster[data-template="paper"] .poster-content{position:absolute;z-index:2;left:calc(var(--paper-left,5%) + var(--paper-x,0%));top:calc(22% + var(--paper-y,0%));width:var(--paper-width,90%);height:var(--paper-height,75%);padding:1.5% 7.2% 4%;}
 .poster[data-template="paper"] .poster-title{display:block;flex:1;min-width:0;margin:0;text-align:center;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);text-shadow:none;letter-spacing:0;white-space:normal}
 .poster[data-template="paper"] .paper-heading{display:flex}
-/* 修复标题在非纸张模板中被 paper-heading 的默认 display:none 一并隐藏的问题 */
-.poster:not([data-template="paper"]) .paper-heading{display:contents}
+/* 非纸张模板：保留标题容器的正常布局，只隐藏纸张专属月份数字与月份名称 */
+.poster:not([data-template="paper"]) .paper-heading{display:flex;justify-content:center;gap:0;margin:0}
 .poster:not([data-template="paper"]) .paper-heading > span{display:none}
+.poster:not([data-template="paper"]) .paper-heading .poster-title{margin:0 0 44px}
 .poster[data-template="paper"] .calendar-movable{width:calc(100% * var(--grid-scale,1));}
 .poster[data-template="paper"] .weekdays{color:var(--label-color,#171613);text-shadow:none;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:0;margin-bottom:10px}
 .poster[data-template="paper"] .day{background:rgba(255,255,255,.10);border-color:rgba(48,45,39,var(--grid-alpha,1))}
@@ -515,7 +516,7 @@ $('gridLineWidth').oninput=e=>{state.gridLineWidth=Number(e.target.value);$('gri
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};
 $('template').onchange=e=>{state.template=e.target.value;render();persist()};
-function syncTemplateGallery(){const isPaper=(state.template||'classic')==='paper';document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')));$('paperSizeControls').hidden=!isPaper;$('paperMonthNameControls').hidden=!isPaper}
+function syncTemplateGallery(){const isPaper=(state.template||'classic')==='paper';document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')));['paperSizeControls','paperMonthNameControls'].forEach(id=>{const el=$(id);el.hidden=!isPaper;if(isPaper)el.style.removeProperty('display');else el.style.setProperty('display','none','important')})}
 document.querySelectorAll('[data-template-choice]').forEach(card=>card.addEventListener('click',()=>{$('template').value=card.dataset.templateChoice;$('template').dispatchEvent(new Event('change',{bubbles:true}));syncTemplateGallery()}));
 syncTemplateGallery();
 $('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};

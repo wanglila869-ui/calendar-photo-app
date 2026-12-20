@@ -121,6 +121,28 @@ body.calendar-text-editing .poster{overflow:hidden}
  .sidebar .field{margin:8px 0;gap:5px}.sidebar .field label{font-size:11px}.sidebar .field input[type=text],.sidebar .field input[type=number],.sidebar .field select{padding:8px}
  .sidebar .note{font-size:10px;margin:6px 0}.sidebar .row{gap:7px}.sidebar .row button{padding:8px 10px}
  .selected-date{margin-bottom:7px;font-size:12px}
+ /* 紧凑编辑工具：每项控件以小格子排列，减少面板占用 */
+ .panel-slide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:7px;padding:0 2px 14px 0}
+ .panel-slide>h3,.panel-slide>.note,.panel-slide>.selected-date,.panel-slide>.row,.panel-slide>.template-gallery,.panel-slide>.layout-group,.panel-slide>#photoAdjust{grid-column:1/-1}
+ .panel-slide>.field{min-width:0;margin:0;padding:7px 8px;border:1px solid #e1ddd4;border-radius:9px;background:#fffefa;gap:4px}
+ .panel-slide>.field label,.panel-slide .field label{font-size:10px;line-height:1.35}
+ .panel-slide>.field input[type=text],.panel-slide>.field input[type=number],.panel-slide>.field select{min-width:0;width:100%;padding:6px 7px;font-size:12px}
+ .panel-slide>.field input[type=range]{width:100%;min-width:0;margin:5px 0}
+ .panel-slide>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .panel-slide>.row button,.panel-slide button{min-width:0;padding:8px 6px;font-size:11px;white-space:normal}
+ .panel-slide .layout-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px solid #e1ddd4;border-radius:10px;background:#fffefa}
+ .panel-slide .layout-group h3{grid-column:1/-1;margin:0 0 2px;font-size:11px}
+ .panel-slide .layout-group>.field{min-width:0;margin:0;padding:6px;border:1px solid #eeeae2;border-radius:7px;background:#fbfaf7}
+ .panel-slide .layout-group>.text-style-row{grid-column:1/-1}
+ .panel-slide .layout-group>.template-gallery{grid-column:1/-1}
+ .panel-slide .layout-group>.layout-group{grid-column:1/-1}
+ .panel-slide .layout-group>.note{grid-column:1/-1;margin:2px 0 0}
+ .panel-slide .text-style-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px}
+ .panel-slide .text-style-row .field{margin:0;padding:5px;border:1px solid #eeeae2;border-radius:7px;background:#fbfaf7}
+ .panel-slide .text-style-row input[type=color]{height:30px}
+ .panel-slide .template-card{flex-basis:76px;font-size:10px}
+ .panel-slide .template-thumb{height:56px}
+ .app.editing-expanded .preview-wrap{flex:1 1 0;min-height:0}
 }
 @media(max-width:560px){.app{padding-top:env(safe-area-inset-top)}.poster{padding-left:7px;padding-right:7px}.day .number{top:3px;left:4px}.toolbar .control,.toolbar button{padding:7px 8px;font-size:11px}}
 
@@ -438,8 +460,8 @@ function buildPanelSwipe(panel){
  panel.append(title,hint,track);panel.dataset.swipeBuilt='1';requestAnimationFrame(update);
 }
 if(window.matchMedia('(max-width: 850px)').matches)document.querySelectorAll('.sidebar .panel').forEach(buildPanelSwipe);
-function activatePanel(name){document.querySelectorAll('.sidebar .panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.category===name));mobileTabs.querySelectorAll('button').forEach(tab=>tab.classList.toggle('active',tab.dataset.panel===name));}
-mobileTabs.querySelectorAll('button').forEach(tab=>tab.addEventListener('click',()=>activatePanel(tab.dataset.panel)));
+function activatePanel(name,expand=true){document.querySelectorAll('.sidebar .panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.category===name));mobileTabs.querySelectorAll('button').forEach(tab=>tab.classList.toggle('active',tab.dataset.panel===name));if(expand){document.querySelector('.app')?.classList.add('editing-expanded');setDockHeight(Math.min(window.innerHeight*.46,window.innerHeight-210));}}
+mobileTabs.querySelectorAll('button').forEach(tab=>tab.addEventListener('click',()=>activatePanel(tab.dataset.panel,true)));
 // 单指拖动底部工具栏顶部把手：向下收起工具栏、向上展开；预览区自动获得空间，海报按原比例放大。
 const dockGrabber=$('dockGrabber'),dock=$('mobileDock');let dockDrag=null;
 function setDockHeight(px){const min=88,max=Math.min(window.innerHeight*.62,window.innerHeight-220);const h=Math.max(min,Math.min(max,px));dock.style.setProperty('--dock-height',h+'px');}
@@ -451,7 +473,7 @@ let dockTouchStart=null;
 dockGrabber.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;dockTouchStart={y:e.touches[0].clientY,h:dock.getBoundingClientRect().height};e.preventDefault()},{passive:false});
 dockGrabber.addEventListener('touchmove',e=>{if(!dockTouchStart||e.touches.length!==1)return;setDockHeight(dockTouchStart.h-(e.touches[0].clientY-dockTouchStart.y));e.preventDefault()},{passive:false});
 const endDockTouch=()=>{dockTouchStart=null};dockGrabber.addEventListener('touchend',endDockTouch,{passive:true});dockGrabber.addEventListener('touchcancel',endDockTouch,{passive:true});
-activatePanel('photos');
+activatePanel('photos',false);
 $('gridLineWidth').oninput=e=>{state.gridLineWidth=Number(e.target.value);$('gridLineWidthLabel').textContent=state.gridLineWidth+' px';render();persist()};
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};

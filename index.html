@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#e9e6df">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -59,6 +59,9 @@ body.calendar-text-editing .poster{overflow:hidden}
 .poster[data-template="paper"] .poster-content{position:absolute;z-index:2;left:var(--paper-left,5%);top:22%;width:var(--paper-width,90%);height:var(--paper-height,75%);padding:1.5% 7.2% 4%;}
 .poster[data-template="paper"] .poster-title{display:block;flex:1;min-width:0;margin:0;text-align:center;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);text-shadow:none;letter-spacing:0;white-space:normal}
 .poster[data-template="paper"] .paper-heading{display:flex}
+/* 修复标题在非纸张模板中被 paper-heading 的默认 display:none 一并隐藏的问题 */
+.poster:not([data-template="paper"]) .paper-heading{display:block;margin:0;padding:0;background:none;box-shadow:none}
+.poster:not([data-template="paper"]) .paper-heading > span{display:none}
 .poster[data-template="paper"] .calendar-movable{width:calc(100% * var(--grid-scale,1));}
 .poster[data-template="paper"] .weekdays{color:var(--label-color,#171613);text-shadow:none;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:0;margin-bottom:10px}
 .poster[data-template="paper"] .day{background:rgba(255,255,255,.10);border-color:rgba(48,45,39,var(--grid-alpha,1))}
@@ -162,7 +165,7 @@ body.calendar-text-editing .poster{overflow:hidden}
 <main class="preview-wrap">
   <div class="toolbar">
     <select id="month" class="control month-select" aria-label="月份"></select>
-    <input id="year" class="control year-input" type="number" min="1900" max="2100" value="2026" aria-label="年份">
+    <select id="year" class="control year-input" aria-label="年份"></select>
     <button id="clearMonth">清空本月照片</button>
     <select id="exportFormat" class="control" aria-label="导出格式"><option value="png">PNG 高清</option><option value="jpg">JPG 高质量</option></select>
     <button id="export" class="primary">导出到相册 / 分享 ↓</button>
@@ -308,8 +311,11 @@ let selected=null,db=null,saveTimer=null;
 const month=$('month');
 names.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;month.append(o)});
 month.value=6;
+const yearSelect=$('year');
+for(let y=1900;y<=2100;y++){const option=document.createElement('option');option.value=String(y);option.textContent=String(y);yearSelect.append(option)}
+yearSelect.value='2026';
 function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
-function current(){return {y:Number($('year').value)||2026,m:Number(month.value)}}
+function current(){const y=Number(yearSelect.value)||2026;return {y:Math.max(1900,Math.min(2100,y)),m:Number(month.value)}}
 function setStatus(s){$('saveState').textContent=s}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value){state={...state,...value};if(value.bgMask===undefined)state.bgMask=100-(value.bgOpacity??100)}}}catch(e){console.warn(e)}applySettings();render();setStatus('本地自动保存已开启')}
@@ -335,7 +341,7 @@ for(let i=0;i<rows*7;i++){const d=i-first+1,cell=document.createElement('div');c
 if(d<1||d>total){cell.classList.add('empty');grid.append(cell);continue}
 const k=dateKey(y,m,d);if(selected===k)cell.classList.add('selected');
 if(state.photos[k]){const img=document.createElement('img');img.src=state.photos[k];img.alt=`${d}日照片`;img.draggable=false;img.style.objectFit=state.photoFit;img.style.objectPosition='center center';const off=state.photoOffsets?.[k]||{x:0,y:0};const ox=Math.max(-50,Math.min(50,Number(off.x)||0)),oy=Math.max(-50,Math.min(50,Number(off.y)||0));const zoom=Number(state.photoScales?.[k]??1);img.style.setProperty('--photo-zoom',zoom);img.style.setProperty('--photo-pan-x',`${-ox*(zoom-1)}%`);img.style.setProperty('--photo-pan-y',`${-oy*(zoom-1)}%`);cell.append(img)}
-const number=document.createElement('span');number.className='number';number.textContent=(state.dateLabels&&Object.prototype.hasOwnProperty.call(state.dateLabels,k))?state.dateLabels[k]:d;if(state.template==='paper'){number.setAttribute('contenteditable','true');number.setAttribute('spellcheck','false');number.dataset.datekey=k;number.addEventListener('click',e=>e.stopPropagation());number.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();number.blur()}e.stopPropagation()});number.addEventListener('input',()=>{state.dateLabels=state.dateLabels||{};state.dateLabels[k]=number.textContent;persist()});}cell.append(number);
+const number=document.createElement('span');number.className='number';number.textContent=d;cell.append(number);
 if(!state.photos[k]){const hint=document.createElement('span');hint.className='hint';hint.textContent='＋ 添加照片';cell.append(hint)}
 cell.setAttribute('role','button');cell.setAttribute('tabindex','0');cell.setAttribute('aria-label',`${d}日，选择照片`);
 const choose=()=>{selected=k;$('selectedDate').textContent=`${y}年${m+1}月${d}日`;document.querySelectorAll('.day.selected').forEach(el=>el.classList.remove('selected'));cell.classList.add('selected');$('backgroundActions').hidden=true;if(state.photos[k]){$('photoActionTitle').textContent=`${m+1}月${d}日照片`;$('photoActions').hidden=false;updatePhotoControls()}else{$('photoActions').hidden=true;render();$('photoFile').click()}};

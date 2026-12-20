@@ -106,8 +106,18 @@ body.calendar-text-editing .poster{overflow:hidden}
  .mobile-tabs::-webkit-scrollbar{display:none}.mobile-tabs button{flex:0 0 auto;border:0;background:transparent;border-radius:0;padding:12px 14px 10px;color:#777;font-size:14px;border-bottom:3px solid transparent}
  .mobile-tabs button.active{color:var(--ink);font-weight:650;border-bottom-color:#a6e900}
  .mobile-dock .sidebar{display:block;flex:1 1 auto;min-height:0;height:auto;overflow:hidden}
- .sidebar .panel{display:none;height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:0;border-radius:0;padding:12px 16px 18px;background:#f7f6f2}
- .sidebar .panel.active{display:block}.sidebar .panel h2{font-size:13px;margin:0 0 8px}.sidebar .panel h2:after{display:none}
+ .sidebar .panel{display:none;height:100%;min-height:0;overflow:hidden;border:0;border-radius:0;padding:12px 16px 10px;background:#f7f6f2}
+ .sidebar .panel.active{display:flex;flex-direction:column}.sidebar .panel h2{flex:0 0 auto;font-size:13px;margin:0 0 5px}.sidebar .panel h2:after{display:none}
+ .panel-swipe-hint{flex:0 0 auto;font-size:10px;color:#89867e;text-align:right;padding:0 2px 7px;letter-spacing:.02em}
+ .panel-track{display:flex;flex:1 1 auto;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pinch-zoom}
+ .panel-track::-webkit-scrollbar{display:none}
+ .panel-slide{flex:0 0 100%;width:100%;height:100%;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:0 4px 16px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .panel-slide>*:first-child{margin-top:2px}
+ .panel-slide .layout-group{padding-top:6px}
+ .panel-slide .layout-group:first-child{padding-top:4px}
+ .panel-slide .field{margin:8px 0;gap:5px}.panel-slide .field label{font-size:11px}.panel-slide .field input[type=text],.panel-slide .field input[type=number],.panel-slide .field select{padding:8px}
+ .panel-slide .note{font-size:10px;margin:6px 0}.panel-slide .row{gap:7px}.panel-slide .row button{padding:8px 10px}
+ .panel-slide .selected-date{margin-bottom:7px;font-size:12px}
  .sidebar .field{margin:8px 0;gap:5px}.sidebar .field label{font-size:11px}.sidebar .field input[type=text],.sidebar .field input[type=number],.sidebar .field select{padding:8px}
  .sidebar .note{font-size:10px;margin:6px 0}.sidebar .row{gap:7px}.sidebar .row button{padding:8px 10px}
  .selected-date{margin-bottom:7px;font-size:12px}
@@ -406,6 +416,28 @@ $('paperMonthNumber').addEventListener('input',()=>{state.paperNumber=$('paperMo
 $('posterTitle').addEventListener('click',e=>e.stopPropagation());
 // 手机端底部分类工具栏：图片预览保持固定，切换分类时只更换下方设置面板。
 const mobileTabs=$('mobileTabs');
+// 手机端将每个功能分类拆成横向分页：按 layout-group / h3 标题分组，左右滑动切换设置页。
+function buildPanelSwipe(panel){
+ if(panel.dataset.swipeBuilt==='1')return;
+ const title=panel.querySelector(':scope > h2');if(!title)return;
+ const nodes=Array.from(panel.children).filter(n=>n!==title);
+ const track=document.createElement('div');track.className='panel-track';
+ let current=null;
+ const startSlide=()=>{current=document.createElement('div');current.className='panel-slide';track.appendChild(current);};
+ nodes.forEach(node=>{
+   const isGroup=node.classList?.contains('layout-group');
+   const isHeading=node.tagName==='H3';
+   if(isGroup){current=null;const slide=document.createElement('div');slide.className='panel-slide';slide.appendChild(node);track.appendChild(slide);return;}
+   if(isHeading){startSlide();current.appendChild(node);return;}
+   if(!current)startSlide();
+   current.appendChild(node);
+ });
+ const hint=document.createElement('div');hint.className='panel-swipe-hint';
+ const update=()=>{const total=track.children.length;const index=Math.min(total,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))+1);hint.textContent=total>1?`← 左右滑动查看更多 · ${index} / ${total} →`:'当前功能';};
+ track.addEventListener('scroll',update,{passive:true});
+ panel.append(title,hint,track);panel.dataset.swipeBuilt='1';requestAnimationFrame(update);
+}
+if(window.matchMedia('(max-width: 850px)').matches)document.querySelectorAll('.sidebar .panel').forEach(buildPanelSwipe);
 function activatePanel(name){document.querySelectorAll('.sidebar .panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.category===name));mobileTabs.querySelectorAll('button').forEach(tab=>tab.classList.toggle('active',tab.dataset.panel===name));}
 mobileTabs.querySelectorAll('button').forEach(tab=>tab.addEventListener('click',()=>activatePanel(tab.dataset.panel)));
 // 单指拖动底部工具栏顶部把手：向下收起工具栏、向上展开；预览区自动获得空间，海报按原比例放大。

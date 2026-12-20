@@ -54,16 +54,16 @@ body.calendar-text-editing .poster{overflow:hidden}
 /* 纸张月历模板：独立纸张底板，不改变其他模板 */
 .paper-sheet{display:none;position:absolute;z-index:1;left:5%;right:5%;top:22%;bottom:3%;pointer-events:none;background-color:#f5f1e8;background-image:radial-gradient(ellipse at 18% 22%,rgba(160,145,120,.08),transparent 38%),radial-gradient(ellipse at 82% 76%,rgba(170,155,130,.07),transparent 42%),repeating-linear-gradient(8deg,rgba(120,105,80,.018) 0px,rgba(120,105,80,.018) 1px,transparent 1px,transparent 4px);box-shadow:0 7px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.12);}
 .paper-sheet:before{content:"";position:absolute;top:-12px;left:44%;width:12%;height:27px;background:rgba(218,211,190,.88);box-shadow:0 1px 3px #0002;transform:rotate(-1deg)}
-.paper-heading{display:none;align-items:center;justify-content:space-between;color:#171613;font-family:Arial,sans-serif;font-size:clamp(24px,4.3vw,48px);font-weight:400;line-height:1;margin:0 0 5%;padding:0 0 0 0;letter-spacing:-.035em}
+.paper-heading{display:none;align-items:center;justify-content:space-between;gap:10px;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);font-weight:400;line-height:1;margin:0 0 5%;padding:0;letter-spacing:-.035em}.paper-heading #paperMonthNumber,.paper-heading #paperMonthName{flex:0 0 auto}
 .poster[data-template="paper"] .paper-sheet{display:block}
 .poster[data-template="paper"] .poster-content{z-index:2;padding:23.5% 7.2% 4%;}
-.poster[data-template="paper"] .poster-title{display:none}
+.poster[data-template="paper"] .poster-title{display:block;flex:1;min-width:0;margin:0;text-align:center;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);text-shadow:none;letter-spacing:0;white-space:normal}
 .poster[data-template="paper"] .paper-heading{display:flex}
-.poster[data-template="paper"] .calendar-movable{width:100%;}
-.poster[data-template="paper"] .weekdays{color:#171613;text-shadow:none;font-family:Arial,sans-serif;font-size:clamp(9px,1.55vw,17px);letter-spacing:0;margin-bottom:10px}
-.poster[data-template="paper"] .day{background:rgba(255,255,255,.10);border-color:rgba(48,45,39,.72)}
-.poster[data-template="paper"] .day .number{color:#191815;text-shadow:none;font-family:Arial,sans-serif;font-size:clamp(11px,1.55vw,18px);font-weight:400}
-.poster[data-template="paper"] .days{border-color:rgba(48,45,39,.72)}
+.poster[data-template="paper"] .calendar-movable{width:calc(100% * var(--grid-scale,1));}
+.poster[data-template="paper"] .weekdays{color:var(--label-color,#171613);text-shadow:none;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:0;margin-bottom:10px}
+.poster[data-template="paper"] .day{background:rgba(255,255,255,.10);border-color:rgba(48,45,39,var(--grid-alpha,1))}
+.poster[data-template="paper"] .day .number{color:var(--date-color,#191815);text-shadow:none;font-family:var(--date-font,Arial,sans-serif);font-size:var(--date-size,16px);font-weight:400}
+.poster[data-template="paper"] .days{border-color:rgba(48,45,39,var(--grid-alpha,1))}
 .poster[data-template="paper"] .day.empty{background:rgba(255,255,255,.08)}
 
 .sidebar{display:flex;flex-direction:column;gap:12px}
@@ -172,8 +172,7 @@ body.calendar-text-editing .poster{overflow:hidden}
     <div class="paper-sheet" id="paperSheet" aria-hidden="true"></div>
     <div class="snap-guides" id="snapGuides" aria-hidden="true"><span class="vertical"></span><span class="horizontal"></span></div>
     <div class="poster-content">
-      <div class="paper-heading" id="paperHeading"><span id="paperMonthNumber">07</span><span id="paperMonthName">julio</span></div>
-      <div class="poster-title" id="posterTitle">july recap</div>
+      <div class="paper-heading" id="paperHeading"><span id="paperMonthNumber">07</span><div class="poster-title" id="posterTitle">july recap</div><span id="paperMonthName">julio</span></div>
       <div class="calendar-movable" id="calendarMovable">
         <div class="weekdays"><span>mon</span><span>tue</span><span>wed</span><span>thu</span><span>fri</span><span>sat</span><span>sun</span></div>
         <div class="days" id="days"></div>
@@ -309,7 +308,7 @@ const poster=$('poster');poster.style.setProperty('--poster-ratio',(state.poster
 poster.style.setProperty('--grid-alpha',state.gridOpacity/100);poster.style.setProperty('--grid-line-width',(state.gridLineWidth??1)+'px');
 $('posterTitle').textContent=state.title||' ';$('posterTitle').style.setProperty('--title-x',(Number(state.titleX)||0)+'px');$('posterTitle').style.setProperty('--title-y',(Number(state.titleY)||0)+'px');
 const first=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate(),rows=Math.ceil((first+total)/7);
-const weekdayEls=$('calendarMovable').querySelectorAll('.weekdays span');(state.weekdays||['mon','tue','wed','thu','fri','sat','sun']).forEach((v,i)=>{if(weekdayEls[i]){weekdayEls[i].textContent=v;weekdayEls[i].setAttribute('contenteditable','true');weekdayEls[i].setAttribute('spellcheck','false')}});const grid=$('days');grid.innerHTML='';grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;const cellRatio=(state.cellRatio||'1/1').split('/').map(Number);const overallGridRatio=state.template==='paper'?(7*1.28)/rows:(7*(cellRatio[0]/cellRatio[1]))/rows;grid.style.setProperty('--grid-ratio',String(overallGridRatio));
+const weekdayEls=$('calendarMovable').querySelectorAll('.weekdays span');(state.weekdays||['mon','tue','wed','thu','fri','sat','sun']).forEach((v,i)=>{if(weekdayEls[i]){weekdayEls[i].textContent=v;weekdayEls[i].setAttribute('contenteditable','true');weekdayEls[i].setAttribute('spellcheck','false')}});const grid=$('days');grid.innerHTML='';grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;const cellRatio=(state.cellRatio||'1/1').split('/').map(Number);const overallGridRatio=(7*(cellRatio[0]/cellRatio[1]))/rows;grid.style.setProperty('--grid-ratio',String(overallGridRatio));
 for(let i=0;i<rows*7;i++){const d=i-first+1,cell=document.createElement('div');cell.className='day';
 if(d<1||d>total){cell.classList.add('empty');grid.append(cell);continue}
 const k=dateKey(y,m,d);if(selected===k)cell.classList.add('selected');
@@ -464,7 +463,7 @@ $('export').onclick=async()=>{
    const sheet=relRect($('paperSheet'));ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=px(18);ctx.shadowOffsetY=px(7);ctx.fillStyle='#f5f1e8';ctx.fillRect(sheet.x,sheet.y,sheet.w,sheet.h);ctx.restore();
    // subtle paper grain, deterministic so repeated exports remain consistent
    ctx.save();for(let i=0;i<900;i++){const gx=sheet.x+((i*7919)%1000)/1000*sheet.w,gy=sheet.y+((i*3571)%1000)/1000*sheet.h;ctx.fillStyle=i%2?'rgba(120,105,80,.025)':'rgba(255,255,255,.12)';ctx.fillRect(gx,gy,px(.7),px(.7));}ctx.restore();
-   const hr=relRect($('paperHeading')),num=$('paperMonthNumber').textContent,monthName=$('paperMonthName').textContent;ctx.save();ctx.fillStyle='#171613';ctx.font=`${px(parseFloat(getComputedStyle($('paperHeading')).fontSize))}px Arial,sans-serif`;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(num,hr.x,hr.y+hr.h/2);ctx.textAlign='right';ctx.fillText(monthName,hr.x+hr.w,hr.y+hr.h/2);ctx.restore();
+   const hr=relRect($('paperHeading')),num=$('paperMonthNumber').textContent,monthName=$('paperMonthName').textContent,phs=getComputedStyle($('paperHeading'));ctx.save();ctx.fillStyle=phs.color;ctx.font=`${phs.fontWeight} ${px(parseFloat(phs.fontSize))}px ${phs.fontFamily}`;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(num,hr.x,hr.y+hr.h/2);ctx.textAlign='right';ctx.fillText(monthName,hr.x+hr.w,hr.y+hr.h/2);ctx.restore();
   }
   const titleEl=$('posterTitle'),titleStyle=getComputedStyle(titleEl),tr=relRect(titleEl);
   if(state.fontData)await document.fonts.load(`${titleStyle.fontSize} ${activeFont()}`);
@@ -483,7 +482,7 @@ $('export').onclick=async()=>{
    const cs=getComputedStyle(cell),bw=px(parseFloat(cs.borderRightWidth)||1),bh=px(parseFloat(cs.borderBottomWidth)||1);ctx.save();ctx.strokeStyle=cs.borderRightColor||`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=Math.max(.5,px(Number(state.gridLineWidth??1)));ctx.beginPath();ctx.moveTo(r.x+r.w-bw/2,r.y);ctx.lineTo(r.x+r.w-bw/2,r.y+r.h);ctx.stroke();ctx.strokeStyle=cs.borderBottomColor||`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=Math.max(.5,px(Number(state.gridLineWidth??1)));ctx.beginPath();ctx.moveTo(r.x,r.y+r.h-bh/2);ctx.lineTo(r.x+r.w,r.y+r.h-bh/2);ctx.stroke();ctx.restore();
   }
   // 补齐网格左边和上边的外框，与预览 .days 的边框一致。
-  const gridRect=relRect($('days'));ctx.save();ctx.strokeStyle=state.template==='paper'?'rgba(48,45,39,.72)':`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=Math.max(.5,px(Number(state.gridLineWidth??1)));ctx.beginPath();ctx.moveTo(gridRect.x,gridRect.y);ctx.lineTo(gridRect.x+gridRect.w,gridRect.y);ctx.moveTo(gridRect.x,gridRect.y);ctx.lineTo(gridRect.x,gridRect.y+gridRect.h);ctx.stroke();ctx.restore();
+  const gridRect=relRect($('days'));ctx.save();ctx.strokeStyle=state.template==='paper'?`rgba(48,45,39,${state.gridOpacity/100})`:`rgba(255,255,255,${state.gridOpacity/100})`;ctx.lineWidth=Math.max(.5,px(Number(state.gridLineWidth??1)));ctx.beginPath();ctx.moveTo(gridRect.x,gridRect.y);ctx.lineTo(gridRect.x+gridRect.w,gridRect.y);ctx.moveTo(gridRect.x,gridRect.y);ctx.lineTo(gridRect.x,gridRect.y+gridRect.h);ctx.stroke();ctx.restore();
   const {y,m}=current(),mime=format==='jpg'?'image/jpeg':'image/png',ext=format==='jpg'?'jpg':'png',filename=`${y}-${String(m+1).padStart(2,'0')}-recap.${ext}`;
   const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('图片生成失败')),mime,format==='jpg'?.94:undefined));
   const file=new File([blob],filename,{type:mime});

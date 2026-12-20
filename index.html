@@ -144,6 +144,13 @@ body.calendar-text-editing .poster{overflow:hidden}
  .template-thumb{height:68px}
 }
 
+
+/* 文字编辑：同一目标的颜色与字号并排显示 */
+.text-style-row{display:grid;grid-template-columns:minmax(82px,.7fr) minmax(0,1.6fr);gap:12px;align-items:end}
+.text-style-row .field{min-width:0;margin:8px 0}
+.text-style-row input[type="color"]{width:100%;height:36px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.text-style-row input[type="range"]{width:100%;min-width:0}
+
 </style>
 </head>
 <body>
@@ -231,32 +238,30 @@ body.calendar-text-editing .poster{overflow:hidden}
       <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
     </div>
 
-    <div class="layout-group">
-      <h3>标题文字</h3>
-      <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
-      <div class="field"><label for="titleColor">标题颜色</label><input id="titleColor" type="color" value="#ffffff"></div>
-      <div class="field"><label for="titleSize">标题字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div>
-    </div>
-
-    <div class="layout-group">
-      <h3>星期栏文字</h3>
-      <div class="field"><label for="labelColor">星期文字颜色</label><input id="labelColor" type="color" value="#ffffff"></div>
-      <div class="field"><label for="labelSize">星期字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div>
-    </div>
-
-    <div class="layout-group">
-      <h3>日期数字</h3>
-      <div class="field"><label for="dateColor">日期数字颜色</label><input id="dateColor" type="color" value="#ffffff"></div>
-      <div class="field"><label for="dateSize">日期字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div>
-    </div>
-
     <div class="layout-group reset-group">
       <button id="resetAll" class="full">重置全部内容</button>
       <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
     </div>
   </section>
   <section class="panel" data-category="font">
-    <h2><span>字体样式与导入</span><span class="step">04 / TYPOGRAPHY</span></h2>
+    <h2><span>文字编辑与字体</span><span class="step">04 / TEXT</span></h2>
+    <div class="layout-group">
+      <h3>标题文字</h3>
+      <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
+      <div class="text-style-row"><div class="field"><label for="titleColor">字体颜色</label><input id="titleColor" type="color" value="#ffffff"></div><div class="field"><label for="titleSize">字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>星期栏文字</h3>
+      <div class="text-style-row"><div class="field"><label for="labelColor">字体颜色</label><input id="labelColor" type="color" value="#ffffff"></div><div class="field"><label for="labelSize">字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>日期数字</h3>
+      <div class="text-style-row"><div class="field"><label for="dateColor">字体颜色</label><input id="dateColor" type="color" value="#ffffff"></div><div class="field"><label for="dateSize">字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div></div>
+    </div>
+
+
     <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
     <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
     <p class="note">导入后可在预设字体菜单中选择“已导入的自定义字体”。字体会保存在当前浏览器本地。</p>
@@ -266,7 +271,7 @@ body.calendar-text-editing .poster{overflow:hidden}
   <button type="button" class="active" data-panel="photos">每日照片</button>
   <button type="button" data-panel="background">背景</button>
   <button type="button" data-panel="layout">版式</button>
-  <button type="button" data-panel="font">字体</button>
+  <button type="button" data-panel="font">文字</button>
 </nav>
 </div><!-- mobile-dock -->
 </div>

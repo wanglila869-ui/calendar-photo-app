@@ -152,6 +152,10 @@ body.calendar-text-editing .poster{overflow:hidden}
  .panel-slide .text-style-row input[type=color]{height:30px}
  .panel-slide .template-card{flex-basis:76px;font-size:10px}
  .panel-slide .template-thumb{height:56px}
+ /* 文字模块固定整理为三页：相关文字对象合并展示，减少横向翻页次数 */
+ .panel[data-category="font"] .text-page{display:grid;grid-template-columns:1fr;align-content:start;gap:6px;min-width:0}
+ .panel[data-category="font"] .text-page>.layout-group{min-width:0}
+ .panel[data-category="font"] .text-page .layout-group h3{margin-bottom:4px}
  /* 文字模块进一步压缩：分组内边距、字段高度和说明文字更紧凑 */
  .panel[data-category="font"] .panel-slide{gap:5px;padding-right:1px}
  .panel[data-category="font"] .panel-slide>.layout-group{padding:6px;gap:5px;border-radius:8px}
@@ -271,7 +275,6 @@ body.calendar-text-editing .poster{overflow:hidden}
       <button type="button" id="resetPhotoAdjust">重置当前照片</button>
     </div>
     <p class="note">先选择一个日期格，再调整该格照片的缩放和取景位置；调整只影响当前格，不会改变其他照片。</p>
-    <h3>照片显示</h3>
     <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
   </section>
   <section class="panel" data-category="layout">
@@ -306,40 +309,40 @@ body.calendar-text-editing .poster{overflow:hidden}
   </section>
   <section class="panel" data-category="font">
     <h2><span>文字编辑与字体</span><span class="step">04 / TEXT</span></h2>
-    <div class="layout-group">
-      <h3>标题文字</h3>
-      <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
-      <div class="text-style-row"><div class="field"><label for="titleColor">字体颜色</label><input id="titleColor" type="color" value="#ffffff"></div><div class="field"><label for="titleSize">字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div></div>
+    <div class="text-page">
+      <div class="layout-group">
+        <h3>标题文字</h3>
+        <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"></div>
+        <div class="text-style-row"><div class="field"><label for="titleColor">字体颜色</label><input id="titleColor" type="color" value="#ffffff"></div><div class="field"><label for="titleSize">字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div></div>
+      </div>
+      <div class="layout-group" id="paperNumberControls">
+        <h3>纸张月份数字（“07”）</h3>
+        <div class="field"><label for="paperNumberInput">显示文字</label><input id="paperNumberInput" type="text" value="" maxlength="8" placeholder="留空则自动显示当前月份"></div>
+        <div class="text-style-row"><div class="field"><label for="paperNumberColor">字体颜色</label><input id="paperNumberColor" type="color" value="#171613"></div><div class="field"><label for="paperNumberSize">字号 <span id="paperNumberSizeLabel">32 px</span></label><input id="paperNumberSize" type="range" min="10" max="100" value="32"></div></div>
+      </div>
     </div>
-
-    <div class="layout-group" id="paperNumberControls">
-      <h3>纸张月份数字（“07”）</h3>
-      <div class="field"><label for="paperNumberInput">显示文字</label><input id="paperNumberInput" type="text" value="" maxlength="8" placeholder="留空则自动显示当前月份"></div>
-      <div class="text-style-row"><div class="field"><label for="paperNumberColor">字体颜色</label><input id="paperNumberColor" type="color" value="#171613"></div><div class="field"><label for="paperNumberSize">字号 <span id="paperNumberSizeLabel">32 px</span></label><input id="paperNumberSize" type="range" min="10" max="100" value="32"></div></div>
-      <p class="note">仅影响纸张模板左侧月份数字，可使用上方“预设字体”或已导入字体；留空时随月份自动更新。</p>
+    <div class="text-page">
+      <div class="layout-group" id="paperMonthNameControls">
+        <h3>纸张月份名称</h3>
+        <div class="field"><label for="paperMonthNameInput">显示文字</label><input id="paperMonthNameInput" type="text" value="" maxlength="24" placeholder="留空则自动显示月份名称"></div>
+        <div class="text-style-row"><div class="field"><label for="paperMonthNameColor">字体颜色</label><input id="paperMonthNameColor" type="color" value="#171613"></div><div class="field"><label for="paperMonthNameSize">字号 <span id="paperMonthNameSizeLabel">16 px</span></label><input id="paperMonthNameSize" type="range" min="8" max="60" value="16"></div></div>
+      </div>
+      <div class="layout-group">
+        <h3>星期栏文字</h3>
+        <div class="text-style-row"><div class="field"><label for="labelColor">字体颜色</label><input id="labelColor" type="color" value="#ffffff"></div><div class="field"><label for="labelSize">字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div></div>
+      </div>
     </div>
-
-    <div class="layout-group" id="paperMonthNameControls">
-      <h3>纸张月份名称（例如“julio”）</h3>
-      <div class="field"><label for="paperMonthNameInput">显示文字</label><input id="paperMonthNameInput" type="text" value="" maxlength="24" placeholder="留空则自动显示月份名称"></div>
-      <div class="text-style-row"><div class="field"><label for="paperMonthNameColor">字体颜色</label><input id="paperMonthNameColor" type="color" value="#171613"></div><div class="field"><label for="paperMonthNameSize">字号 <span id="paperMonthNameSizeLabel">16 px</span></label><input id="paperMonthNameSize" type="range" min="8" max="60" value="16"></div></div>
-      <p class="note">可单独修改纸张右侧月份名称；留空时随月份自动切换。</p>
+    <div class="text-page">
+      <div class="layout-group">
+        <h3>日期数字样式</h3>
+        <div class="text-style-row"><div class="field"><label for="dateColor">字体颜色</label><input id="dateColor" type="color" value="#ffffff"></div><div class="field"><label for="dateSize">字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div></div>
+      </div>
+      <div class="layout-group">
+        <h3>字体设置</h3>
+        <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
+        <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
+      </div>
     </div>
-
-    <div class="layout-group">
-      <h3>星期栏文字</h3>
-      <div class="text-style-row"><div class="field"><label for="labelColor">字体颜色</label><input id="labelColor" type="color" value="#ffffff"></div><div class="field"><label for="labelSize">字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div></div>
-    </div>
-
-    <div class="layout-group">
-      <h3>日期数字</h3>
-      <div class="text-style-row"><div class="field"><label for="dateColor">字体颜色</label><input id="dateColor" type="color" value="#ffffff"></div><div class="field"><label for="dateSize">字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div></div>
-    </div>
-
-
-    <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
-    <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
-    <p class="note">导入后可在预设字体菜单中选择“已导入的自定义字体”。字体会保存在当前浏览器本地。</p>
   </section>
 </aside>
 <nav class="mobile-tabs" id="mobileTabs" aria-label="编辑功能分类">
@@ -477,6 +480,7 @@ function buildPanelSwipe(panel){
  let current=null;
  const startSlide=()=>{current=document.createElement('div');current.className='panel-slide';track.appendChild(current);};
  nodes.forEach(node=>{
+   if(panel.dataset.category==='font'&&node.classList?.contains('text-page')){current=null;const slide=document.createElement('div');slide.className='panel-slide';slide.appendChild(node);track.appendChild(slide);return;}
    const isGroup=node.classList?.contains('layout-group');
    const isHeading=node.tagName==='H3';
    if(isGroup){current=null;const slide=document.createElement('div');slide.className='panel-slide';slide.appendChild(node);track.appendChild(slide);return;}

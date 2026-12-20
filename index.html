@@ -70,7 +70,7 @@ body.calendar-text-editing .poster{overflow:hidden}
 .poster[data-template="paper"] .poster-title{display:block;flex:1;min-width:0;margin:0;text-align:center;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);text-shadow:none;letter-spacing:0;white-space:normal}
 .poster[data-template="paper"] .paper-heading{display:flex}
 /* 修复标题在非纸张模板中被 paper-heading 的默认 display:none 一并隐藏的问题 */
-.poster:not([data-template="paper"]) .paper-heading{display:block;margin:0;padding:0;background:none;box-shadow:none}
+.poster:not([data-template="paper"]) .paper-heading{display:contents}
 .poster:not([data-template="paper"]) .paper-heading > span{display:none}
 .poster[data-template="paper"] .calendar-movable{width:calc(100% * var(--grid-scale,1));}
 .poster[data-template="paper"] .weekdays{color:var(--label-color,#171613);text-shadow:none;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:0;margin-bottom:10px}
@@ -515,7 +515,7 @@ $('gridLineWidth').oninput=e=>{state.gridLineWidth=Number(e.target.value);$('gri
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};
 $('template').onchange=e=>{state.template=e.target.value;render();persist()};
-function syncTemplateGallery(){document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')));$('paperSizeControls').hidden=(state.template||'classic')!=='paper'}
+function syncTemplateGallery(){const isPaper=(state.template||'classic')==='paper';document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')));$('paperSizeControls').hidden=!isPaper;$('paperMonthNameControls').hidden=!isPaper}
 document.querySelectorAll('[data-template-choice]').forEach(card=>card.addEventListener('click',()=>{$('template').value=card.dataset.templateChoice;$('template').dispatchEvent(new Event('change',{bubbles:true}));syncTemplateGallery()}));
 syncTemplateGallery();
 $('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};

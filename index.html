@@ -13,7 +13,7 @@
 <title>月历照片编辑器</title>
 <style>
 :root{--ink:#292824;--muted:#817e76;--line:#d9d5cc;--paper:#f7f6f2;--panel:#fffefa;--accent:#3b3933}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:24px 20px 50px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
 .eyebrow{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
@@ -45,16 +45,6 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 body.calendar-text-editing{overscroll-behavior:none}
 body.calendar-text-editing .poster{overflow:hidden}
 
-/* 纸张模板：空白纸面可直接按住拖动，文字与日期格仍可正常操作 */
-.poster[data-template="paper"] .poster-content{z-index:3;pointer-events:none}
-.poster[data-template="paper"] .poster-content>*{pointer-events:auto}
-.poster[data-template="paper"] .calendar-movable{pointer-events:none}
-.poster[data-template="paper"] .weekdays,.poster[data-template="paper"] .days{pointer-events:auto}
-/* 预览区左下角的撤销 / 重做 */
-.history-controls{position:absolute;z-index:90;left:9px;bottom:9px;display:flex;gap:6px;align-items:center}
-.history-controls button{width:36px;height:34px;padding:0;border:1px solid #ffffff88;border-radius:9px;background:rgba(30,30,28,.62);color:#fff;font-size:20px;line-height:1;backdrop-filter:blur(8px);box-shadow:0 2px 8px #0002;touch-action:manipulation}
-.history-controls button:disabled{opacity:.32;filter:grayscale(1)}
-@media(max-width:850px){.history-controls{left:7px;bottom:7px}.history-controls button{width:34px;height:32px;font-size:19px}}
 @media(max-width:850px){.panel h2{cursor:pointer}.panel h2:after{content:'⌄';font-size:15px;color:var(--muted);margin-left:8px}.panel.collapsed>:not(h2){display:none}.panel.collapsed h2:after{content:'＋'}}
 .day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3;pointer-events:none}
 .day:hover .hint,.day.selected .hint{opacity:1}
@@ -62,23 +52,16 @@ body.calendar-text-editing .poster{overflow:hidden}
 .day.empty{cursor:default;background:transparent}
 .poster[data-template="editorial"] .poster-title{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.poster[data-template="editorial"] .weekdays{letter-spacing:.16em;font-size:clamp(8px,1vw,12px)}.poster[data-template="minimal"] .day{background:rgba(255,255,255,.015)}.poster[data-template="minimal"] .poster-title{text-shadow:none}.poster[data-template="minimal"] .weekdays{text-shadow:none}
 /* 纸张月历模板：独立纸张底板，不改变其他模板 */
-.paper-sheet{display:none;position:absolute;z-index:2;left:calc(5% + var(--paper-x,0%));width:90%;top:calc(22% + var(--paper-y,0%));height:75%;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background-color:#f5f1e8;background-image:radial-gradient(ellipse at 18% 22%,rgba(160,145,120,.08),transparent 38%),radial-gradient(ellipse at 82% 76%,rgba(170,155,130,.07),transparent 42%),repeating-linear-gradient(8deg,rgba(120,105,80,.018) 0px,rgba(120,105,80,.018) 1px,transparent 1px,transparent 4px);box-shadow:0 7px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.12);}
-.paper-sheet:active{cursor:grabbing}.paper-sheet:before{content:"";position:absolute;top:-12px;left:44%;width:12%;height:27px;background:rgba(218,211,190,.88);box-shadow:0 1px 3px #0002;transform:rotate(-1deg)}
-.paper-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);font-weight:400;line-height:1;margin:0 0 5%;padding:0;letter-spacing:-.035em}.paper-heading #paperMonthNumber,.paper-heading #paperMonthName{flex:0 0 auto}.paper-heading #paperMonthNumber{color:var(--paper-number-color,#171613);font-family:var(--paper-number-font,Georgia,serif);font-size:var(--paper-number-size,32px);font-weight:400;line-height:1}.paper-heading #paperMonthName{color:var(--paper-month-name-color,#171613);font-family:var(--paper-month-name-font,Georgia,serif);font-size:var(--paper-month-name-size,16px);font-weight:400;line-height:1}
+.paper-sheet{display:none;position:absolute;z-index:1;left:5%;width:90%;top:22%;height:75%;pointer-events:none;background-color:#f5f1e8;background-image:radial-gradient(ellipse at 18% 22%,rgba(160,145,120,.08),transparent 38%),radial-gradient(ellipse at 82% 76%,rgba(170,155,130,.07),transparent 42%),repeating-linear-gradient(8deg,rgba(120,105,80,.018) 0px,rgba(120,105,80,.018) 1px,transparent 1px,transparent 4px);box-shadow:0 7px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.12);}
+.paper-sheet:before{content:"";position:absolute;top:-12px;left:44%;width:12%;height:27px;background:rgba(218,211,190,.88);box-shadow:0 1px 3px #0002;transform:rotate(-1deg)}
+.paper-heading{display:none;align-items:center;justify-content:space-between;gap:10px;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);font-weight:400;line-height:1;margin:0 0 5%;padding:0;letter-spacing:-.035em}.paper-heading #paperMonthNumber,.paper-heading #paperMonthName{flex:0 0 auto}.paper-heading #paperMonthNumber{color:var(--paper-number-color,#171613);font-family:var(--paper-number-font,Georgia,serif);font-size:var(--paper-number-size,32px);font-weight:400;line-height:1}.paper-heading #paperMonthName{color:var(--paper-month-name-color,#171613);font-family:var(--paper-month-name-font,Georgia,serif);font-size:var(--paper-month-name-size,16px);font-weight:400;line-height:1}
 .poster[data-template="paper"] .paper-sheet{display:block}
-.poster[data-template="paper"] .poster-content{position:absolute;z-index:2;left:calc(var(--paper-left,5%) + var(--paper-x,0%));top:calc(22% + var(--paper-y,0%));width:var(--paper-width,90%);height:var(--paper-height,75%);padding:1.5% 7.2% 4%;}
+.poster[data-template="paper"] .poster-content{position:absolute;z-index:2;left:var(--paper-left,5%);top:22%;width:var(--paper-width,90%);height:var(--paper-height,75%);padding:1.5% 7.2% 4%;}
 .poster[data-template="paper"] .poster-title{display:block;flex:1;min-width:0;margin:0;text-align:center;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);text-shadow:none;letter-spacing:0;white-space:normal}
 .poster[data-template="paper"] .paper-heading{display:flex}
-/* 标题始终是 poster-content 的直接子元素，四种模板共用同一个标题节点。
-   纸张模板使用 CSS Grid 将月份数字、标题、月份名称排在同一行；不再由 JS 搬动标题节点。 */
-.poster:not([data-template="paper"]) .paper-heading{display:none!important}
-.poster:not([data-template="paper"]) .poster-content > .poster-title{display:block;width:100%;flex:0 0 auto;margin:0 0 44px;text-align:center}
-.poster[data-template="paper"] .poster-content{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-content:start;align-items:start;column-gap:10px;row-gap:0}
-.poster[data-template="paper"] .paper-heading{display:contents}
-.poster[data-template="paper"] #paperMonthNumber{grid-column:1;grid-row:1;align-self:start}
-.poster[data-template="paper"] .poster-title{grid-column:2;grid-row:1;align-self:start;display:block;min-width:0;width:100%;margin:0;text-align:center;white-space:normal}
-.poster[data-template="paper"] #paperMonthName{grid-column:3;grid-row:1;align-self:start}
-.poster[data-template="paper"] .calendar-movable{grid-column:1/-1;grid-row:2;min-width:0;width:calc(100% * var(--grid-scale,1));margin-top:5%}
+/* 修复标题在非纸张模板中被 paper-heading 的默认 display:none 一并隐藏的问题 */
+.poster:not([data-template="paper"]) .paper-heading{display:block;margin:0;padding:0;background:none;box-shadow:none}
+.poster:not([data-template="paper"]) .paper-heading > span{display:none}
 .poster[data-template="paper"] .calendar-movable{width:calc(100% * var(--grid-scale,1));}
 .poster[data-template="paper"] .weekdays{color:var(--label-color,#171613);text-shadow:none;font-family:var(--label-font,Arial,sans-serif);font-size:var(--label-size,14px);letter-spacing:0;margin-bottom:10px}
 .poster[data-template="paper"] .day{background:rgba(255,255,255,.10);border-color:rgba(48,45,39,var(--grid-alpha,1))}
@@ -123,62 +106,11 @@ body.calendar-text-editing .poster{overflow:hidden}
  .mobile-tabs::-webkit-scrollbar{display:none}.mobile-tabs button{flex:0 0 auto;border:0;background:transparent;border-radius:0;padding:12px 14px 10px;color:#777;font-size:14px;border-bottom:3px solid transparent}
  .mobile-tabs button.active{color:var(--ink);font-weight:650;border-bottom-color:#a6e900}
  .mobile-dock .sidebar{display:block;flex:1 1 auto;min-height:0;height:auto;overflow:hidden}
- .sidebar .panel{display:none;height:100%;min-height:0;overflow:hidden;border:0;border-radius:0;padding:12px 16px 10px;background:#f7f6f2}
- .sidebar .panel.active{display:flex;flex-direction:column}.sidebar .panel h2{flex:0 0 auto;font-size:13px;margin:0 0 5px}.sidebar .panel h2:after{display:none}
- .panel-swipe-hint{flex:0 0 auto;font-size:10px;color:#89867e;text-align:right;padding:0 2px 7px;letter-spacing:.02em}
- .panel-track{display:flex;flex:1 1 auto;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pinch-zoom}
- .panel-track::-webkit-scrollbar{display:none}
- .panel-slide{flex:0 0 100%;width:100%;height:100%;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:0 4px 16px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
- .panel-slide>*:first-child{margin-top:2px}
- .panel-slide .layout-group{padding-top:6px}
- .panel-slide .layout-group:first-child{padding-top:4px}
- .panel-slide .field{margin:8px 0;gap:5px}.panel-slide .field label{font-size:11px}.panel-slide .field input[type=text],.panel-slide .field input[type=number],.panel-slide .field select{padding:8px}
- .panel-slide .note{font-size:10px;margin:6px 0}.panel-slide .row{gap:7px}.panel-slide .row button{padding:8px 10px}
- .panel-slide .selected-date{margin-bottom:7px;font-size:12px}
+ .sidebar .panel{display:none;height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:0;border-radius:0;padding:12px 16px 18px;background:#f7f6f2}
+ .sidebar .panel.active{display:block}.sidebar .panel h2{font-size:13px;margin:0 0 8px}.sidebar .panel h2:after{display:none}
  .sidebar .field{margin:8px 0;gap:5px}.sidebar .field label{font-size:11px}.sidebar .field input[type=text],.sidebar .field input[type=number],.sidebar .field select{padding:8px}
  .sidebar .note{font-size:10px;margin:6px 0}.sidebar .row{gap:7px}.sidebar .row button{padding:8px 10px}
  .selected-date{margin-bottom:7px;font-size:12px}
- /* 紧凑编辑工具：每项控件以小格子排列，减少面板占用 */
- .panel-slide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:7px;padding:0 2px 14px 0}
- .panel-slide>h3,.panel-slide>.note,.panel-slide>.selected-date,.panel-slide>.row,.panel-slide>.template-gallery,.panel-slide>.layout-group,.panel-slide>#photoAdjust{grid-column:1/-1}
- .panel-slide>.field{min-width:0;margin:0;padding:7px 8px;border:1px solid #e1ddd4;border-radius:9px;background:#fffefa;gap:4px}
- .panel-slide>.field label,.panel-slide .field label{font-size:10px;line-height:1.35}
- .panel-slide>.field input[type=text],.panel-slide>.field input[type=number],.panel-slide>.field select{min-width:0;width:100%;padding:6px 7px;font-size:12px}
- .panel-slide>.field input[type=range]{width:100%;min-width:0;margin:5px 0}
- .panel-slide>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .panel-slide>.row button,.panel-slide button{min-width:0;padding:8px 6px;font-size:11px;white-space:normal}
- .panel-slide .layout-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px solid #e1ddd4;border-radius:10px;background:#fffefa}
- .panel-slide .layout-group h3{grid-column:1/-1;margin:0 0 2px;font-size:11px}
- .panel-slide .layout-group>.field{min-width:0;margin:0;padding:6px;border:1px solid #eeeae2;border-radius:7px;background:#fbfaf7}
- .panel-slide .layout-group>.text-style-row{grid-column:1/-1}
- .panel-slide .layout-group>.template-gallery{grid-column:1/-1}
- .panel-slide .layout-group>.layout-group{grid-column:1/-1}
- .panel-slide .layout-group>.note{grid-column:1/-1;margin:2px 0 0}
- .panel-slide .text-style-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px}
- .panel-slide .text-style-row .field{margin:0;padding:5px;border:1px solid #eeeae2;border-radius:7px;background:#fbfaf7}
- .panel-slide .text-style-row input[type=color]{height:30px}
- .panel-slide .template-card{flex-basis:76px;font-size:10px}
- .panel-slide .template-thumb{height:56px}
- /* 文字模块固定三页；每页内部采用左右双栏，两个编辑分组并排呈现 */
- .panel[data-category="font"] .panel-slide>.text-page{grid-column:1/-1;width:100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start;gap:7px}
- .panel[data-category="font"] .text-page>.layout-group{min-width:0;width:100%;margin:0;align-self:start}
- .panel[data-category="font"] .text-page .layout-group h3{margin-bottom:4px}
- .panel[data-category="font"] .text-page .text-style-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4px}
- .panel[data-category="font"] .text-page .text-style-row .field{min-width:0}
- .panel[data-category="font"] .text-page input[type="range"]{min-width:0;width:100%}
- /* 文字模块进一步压缩：分组内边距、字段高度和说明文字更紧凑 */
- .panel[data-category="font"] .panel-slide{gap:5px;padding-right:1px}
- .panel[data-category="font"] .panel-slide>.layout-group{padding:6px;gap:5px;border-radius:8px}
- .panel[data-category="font"] .panel-slide .layout-group h3{font-size:10px;margin:0}
- .panel[data-category="font"] .panel-slide .layout-group>.field{padding:4px 5px;gap:2px}
- .panel[data-category="font"] .panel-slide .layout-group>.field:has(#titleInput),
- .panel[data-category="font"] .panel-slide .layout-group>.field:has(#paperNumberInput),
- .panel[data-category="font"] .panel-slide .layout-group>.field:has(#paperMonthNameInput){grid-column:1/-1}
- .panel[data-category="font"] .panel-slide .text-style-row{gap:4px}
- .panel[data-category="font"] .panel-slide .text-style-row .field{padding:4px;gap:2px}
- .panel[data-category="font"] .panel-slide .note{font-size:9px;line-height:1.3;margin:2px 0}
- .panel[data-category="font"] .panel-slide .font-preview{font-size:9px}
- .app.editing-expanded .preview-wrap{flex:1 1 0;min-height:0}
 }
 @media(max-width:560px){.app{padding-top:env(safe-area-inset-top)}.poster{padding-left:7px;padding-right:7px}.day .number{top:3px;left:4px}.toolbar .control,.toolbar button{padding:7px 8px;font-size:11px}}
 
@@ -209,8 +141,8 @@ body.calendar-text-editing .poster{overflow:hidden}
 @media(max-width:850px){
  .mobile-dock{height:var(--dock-height,32dvh);min-height:150px}
  .mobile-dock .sidebar{order:1}
- .mobile-tabs{order:2;flex:0 0 66px;height:66px;min-height:66px;width:calc(100% - 24px);margin:0 12px calc(14px + env(safe-area-inset-bottom));padding:0 14px;align-items:center;border:1px solid var(--line);border-radius:14px;background:#fffefa;box-shadow:0 3px 12px rgba(35,32,25,.08);z-index:5;touch-action:pan-x}
- .mobile-tabs button{min-height:54px;padding:14px 14px 12px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+ .mobile-tabs{order:2;flex:0 0 calc(78px + env(safe-area-inset-bottom));height:calc(78px + env(safe-area-inset-bottom));min-height:calc(78px + env(safe-area-inset-bottom));padding:0 14px env(safe-area-inset-bottom);align-items:center;border-top:1px solid var(--line);border-bottom:0;background:#fffefa;z-index:5;touch-action:pan-x}
+ .mobile-tabs button{min-height:60px;padding:17px 14px 14px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
  .template-card{flex-basis:88px}
  .template-thumb{height:68px}
 }
@@ -240,14 +172,12 @@ body.calendar-text-editing .poster{overflow:hidden}
   </div>
   <section class="poster" id="poster" aria-label="月历画布；点击空白背景可上传或替换，双指捏合可缩放背景">
     <div class="background-layer" id="backgroundLayer"></div>
-    <div class="history-controls" aria-label="撤销和重做"><button type="button" id="undoAction" aria-label="撤销" title="撤销" disabled>↩️</button><button type="button" id="redoAction" aria-label="重做" title="重做" disabled>↪️</button></div>
     <div class="background-actions" id="backgroundActions" hidden role="dialog" aria-label="背景图片功能选择"><div class="action-title">背景图片</div><button type="button" class="primary" id="bgActionReplace">替换图片</button><button type="button" id="bgActionAdjust">调整背景</button><button type="button" id="bgActionRemove">移除背景</button><button type="button" id="bgActionCancel">取消</button></div>
     <div class="photo-actions" id="photoActions" hidden role="dialog" aria-label="日历照片功能选择"><div class="action-title" id="photoActionTitle">日历照片</div><button type="button" class="primary" id="photoActionReplace">替换照片</button><button type="button" id="photoActionCrop">裁切照片</button><button type="button" id="photoActionRemove">删除照片</button><button type="button" id="photoActionCancel">取消</button></div>
     <div class="paper-sheet" id="paperSheet" aria-hidden="true"></div>
     <div class="snap-guides" id="snapGuides" aria-hidden="true"><span class="vertical"></span><span class="horizontal"></span></div>
     <div class="poster-content">
-      <div class="paper-heading" id="paperHeading"><span id="paperMonthNumber">07</span><span id="paperMonthName">julio</span></div>
-      <div class="poster-title" id="posterTitle">july recap</div>
+      <div class="paper-heading" id="paperHeading"><span id="paperMonthNumber">07</span><div class="poster-title" id="posterTitle">july recap</div><span id="paperMonthName">julio</span></div>
       <div class="calendar-movable" id="calendarMovable">
         <div class="weekdays"><span>mon</span><span>tue</span><span>wed</span><span>thu</span><span>fri</span><span>sat</span><span>sun</span></div>
         <div class="days" id="days"></div>
@@ -286,6 +216,7 @@ body.calendar-text-editing .poster{overflow:hidden}
       <button type="button" id="resetPhotoAdjust">重置当前照片</button>
     </div>
     <p class="note">先选择一个日期格，再调整该格照片的缩放和取景位置；调整只影响当前格，不会改变其他照片。</p>
+    <h3>照片显示</h3>
     <div class="field"><label for="photoFit">照片填充方式</label><select id="photoFit"><option value="cover">铺满方格（裁切）</option><option value="contain">完整显示照片</option></select></div>
   </section>
   <section class="panel" data-category="layout">
@@ -317,43 +248,47 @@ body.calendar-text-editing .poster{overflow:hidden}
       <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
     </div>
 
+    <div class="layout-group reset-group">
+      <button id="resetAll" class="full">重置全部内容</button>
+      <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
+    </div>
   </section>
   <section class="panel" data-category="font">
     <h2><span>文字编辑与字体</span><span class="step">04 / TEXT</span></h2>
-    <div class="text-page">
-      <div class="layout-group">
-        <h3>标题文字</h3>
-        <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"></div>
-        <div class="text-style-row"><div class="field"><label for="titleColor">字体颜色</label><input id="titleColor" type="color" value="#ffffff"></div><div class="field"><label for="titleSize">字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div></div>
-      </div>
-      <div class="layout-group" id="paperNumberControls">
-        <h3>纸张月份数字（“07”）</h3>
-        <div class="field"><label for="paperNumberInput">显示文字</label><input id="paperNumberInput" type="text" value="" maxlength="8" placeholder="留空则自动显示当前月份"></div>
-        <div class="text-style-row"><div class="field"><label for="paperNumberColor">字体颜色</label><input id="paperNumberColor" type="color" value="#171613"></div><div class="field"><label for="paperNumberSize">字号 <span id="paperNumberSizeLabel">32 px</span></label><input id="paperNumberSize" type="range" min="10" max="100" value="32"></div></div>
-      </div>
+    <div class="layout-group">
+      <h3>标题文字</h3>
+      <div class="field"><label for="titleInput">标题内容</label><input id="titleInput" type="text" value="july recap" maxlength="40" placeholder="例如：my lovely days"><p class="note">标题会实时显示在预览顶部，并同步保存和导出。</p></div>
+      <div class="text-style-row"><div class="field"><label for="titleColor">字体颜色</label><input id="titleColor" type="color" value="#ffffff"></div><div class="field"><label for="titleSize">字号 <span id="titleSizeLabel">25 px</span></label><input id="titleSize" type="range" min="12" max="80" value="25"></div></div>
     </div>
-    <div class="text-page">
-      <div class="layout-group" id="paperMonthNameControls">
-        <h3>纸张月份名称</h3>
-        <div class="field"><label for="paperMonthNameInput">显示文字</label><input id="paperMonthNameInput" type="text" value="" maxlength="24" placeholder="留空则自动显示月份名称"></div>
-        <div class="text-style-row"><div class="field"><label for="paperMonthNameColor">字体颜色</label><input id="paperMonthNameColor" type="color" value="#171613"></div><div class="field"><label for="paperMonthNameSize">字号 <span id="paperMonthNameSizeLabel">16 px</span></label><input id="paperMonthNameSize" type="range" min="8" max="60" value="16"></div></div>
-      </div>
-      <div class="layout-group">
-        <h3>星期栏文字</h3>
-        <div class="text-style-row"><div class="field"><label for="labelColor">字体颜色</label><input id="labelColor" type="color" value="#ffffff"></div><div class="field"><label for="labelSize">字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div></div>
-      </div>
+
+    <div class="layout-group" id="paperNumberControls">
+      <h3>纸张月份数字（“07”）</h3>
+      <div class="field"><label for="paperNumberInput">显示文字</label><input id="paperNumberInput" type="text" value="" maxlength="8" placeholder="留空则自动显示当前月份"></div>
+      <div class="text-style-row"><div class="field"><label for="paperNumberColor">字体颜色</label><input id="paperNumberColor" type="color" value="#171613"></div><div class="field"><label for="paperNumberSize">字号 <span id="paperNumberSizeLabel">32 px</span></label><input id="paperNumberSize" type="range" min="10" max="100" value="32"></div></div>
+      <p class="note">仅影响纸张模板左侧月份数字，可使用上方“预设字体”或已导入字体；留空时随月份自动更新。</p>
     </div>
-    <div class="text-page">
-      <div class="layout-group">
-        <h3>日期数字样式</h3>
-        <div class="text-style-row"><div class="field"><label for="dateColor">字体颜色</label><input id="dateColor" type="color" value="#ffffff"></div><div class="field"><label for="dateSize">字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div></div>
-      </div>
-      <div class="layout-group">
-        <h3>字体设置</h3>
-        <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
-        <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
-      </div>
+
+    <div class="layout-group" id="paperMonthNameControls">
+      <h3>纸张月份名称（例如“julio”）</h3>
+      <div class="field"><label for="paperMonthNameInput">显示文字</label><input id="paperMonthNameInput" type="text" value="" maxlength="24" placeholder="留空则自动显示月份名称"></div>
+      <div class="text-style-row"><div class="field"><label for="paperMonthNameColor">字体颜色</label><input id="paperMonthNameColor" type="color" value="#171613"></div><div class="field"><label for="paperMonthNameSize">字号 <span id="paperMonthNameSizeLabel">16 px</span></label><input id="paperMonthNameSize" type="range" min="8" max="60" value="16"></div></div>
+      <p class="note">可单独修改纸张右侧月份名称；留空时随月份自动切换。</p>
     </div>
+
+    <div class="layout-group">
+      <h3>星期栏文字</h3>
+      <div class="text-style-row"><div class="field"><label for="labelColor">字体颜色</label><input id="labelColor" type="color" value="#ffffff"></div><div class="field"><label for="labelSize">字号 <span id="labelSizeLabel">14 px</span></label><input id="labelSize" type="range" min="8" max="36" value="14"></div></div>
+    </div>
+
+    <div class="layout-group">
+      <h3>日期数字</h3>
+      <div class="text-style-row"><div class="field"><label for="dateColor">字体颜色</label><input id="dateColor" type="color" value="#ffffff"></div><div class="field"><label for="dateSize">字号 <span id="dateSizeLabel">16 px</span></label><input id="dateSize" type="range" min="8" max="42" value="16"></div></div>
+    </div>
+
+
+    <div class="field"><label for="fontPreset">预设字体</label><select id="fontPreset"><option value="Georgia,serif">优雅衬线（Georgia）</option><option value="Arial,sans-serif">现代无衬线（Arial）</option><option value="'Times New Roman',serif">经典衬线（Times）</option><option value="'Courier New',monospace">打字机（Courier）</option><option value="custom">已导入的自定义字体</option></select></div>
+    <div class="field"><label>导入免费字体文件</label><div class="row"><button type="button" class="primary" id="uploadFont">＋ 选择字体文件</button><button type="button" id="removeFont">移除自定义字体</button></div><input class="file-input" id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><div class="font-preview" id="fontStatus">支持 TTF、OTF、WOFF、WOFF2。选择已下载到设备的字体文件即可导入。</div></div>
+    <p class="note">导入后可在预设字体菜单中选择“已导入的自定义字体”。字体会保存在当前浏览器本地。</p>
   </section>
 </aside>
 <nav class="mobile-tabs" id="mobileTabs" aria-label="编辑功能分类">
@@ -371,18 +306,8 @@ body.calendar-text-editing .poster{overflow:hidden}
 const $=id=>document.getElementById(id);
 const names=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DB='calendar-recap-local-v1', STORE='projects';
-let state={photos:{},photoOffsets:{},photoScales:{},weekdays:['mon','tue','wed','thu','fri','sat','sun'],background:null,bgOpacity:100,bgMask:0,bgFit:'cover',bgScale:1,bgOffset:{x:0,y:0},canvasColor:'#aaaaaa',gridOpacity:100,gridLineWidth:1,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',cellRatio:'1/1',gridSize:58,gridPinchScale:1,gridX:0,gridY:0,titleX:0,titleY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16,paperWidth:90,paperHeight:75,paperX:0,paperY:0,paperNumber:'',paperNumberColor:'#171613',paperNumberSize:32,paperMonthName:'',paperMonthNameColor:'#171613',paperMonthNameSize:16,dateLabels:{}};
+let state={photos:{},photoOffsets:{},photoScales:{},weekdays:['mon','tue','wed','thu','fri','sat','sun'],background:null,bgOpacity:100,bgMask:0,bgFit:'cover',bgScale:1,bgOffset:{x:0,y:0},canvasColor:'#aaaaaa',gridOpacity:100,gridLineWidth:1,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',cellRatio:'1/1',gridSize:58,gridPinchScale:1,gridX:0,gridY:0,titleX:0,titleY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16,paperWidth:90,paperHeight:75,paperNumber:'',paperNumberColor:'#171613',paperNumberSize:32,paperMonthName:'',paperMonthNameColor:'#171613',paperMonthNameSize:16,dateLabels:{}};
 let selected=null,db=null,saveTimer=null;
-let historyUndo=[],historyRedo=[],historyBaseline=null,historyTimer=null,historySuspend=false;
-const HISTORY_LIMIT=35;
-function cloneState(){return {...state,photos:{...(state.photos||{})},photoOffsets:{...(state.photoOffsets||{})},photoScales:{...(state.photoScales||{})},weekdays:[...(state.weekdays||[])],bgOffset:{...(state.bgOffset||{})},dateLabels:{...(state.dateLabels||{})}}}
-function historyChanged(a,b){try{return JSON.stringify(a)!==JSON.stringify(b)}catch(_){return true}}
-function updateHistoryButtons(){const u=$('undoAction'),r=$('redoAction');if(u)u.disabled=historyUndo.length===0;if(r)r.disabled=historyRedo.length===0}
-function scheduleHistory(){if(historySuspend)return;clearTimeout(historyTimer);historyTimer=setTimeout(()=>{const now=cloneState();if(historyBaseline&&historyChanged(historyBaseline,now)){historyUndo.push(historyBaseline);if(historyUndo.length>HISTORY_LIMIT)historyUndo.shift();historyRedo=[];historyBaseline=now;updateHistoryButtons()}},450)}
-function applyHistorySnapshot(snapshot){state={...snapshot};applySettings();render();updatePhotoControls();historyBaseline=cloneState();updateHistoryButtons();historySuspend=true;persist();historySuspend=false}
-function undoEdit(){clearTimeout(historyTimer);const now=cloneState();if(historyBaseline&&historyChanged(historyBaseline,now)){historyUndo.push(historyBaseline);historyBaseline=now;}if(!historyUndo.length){updateHistoryButtons();return}historyRedo.push(now);const previous=historyUndo.pop();applyHistorySnapshot(previous)}
-function redoEdit(){clearTimeout(historyTimer);if(!historyRedo.length)return;const now=cloneState();historyUndo.push(now);if(historyUndo.length>HISTORY_LIMIT)historyUndo.shift();const next=historyRedo.pop();applyHistorySnapshot(next)}
-
 const month=$('month');
 names.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;month.append(o)});
 month.value=6;
@@ -393,9 +318,8 @@ function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).
 function current(){const y=Number(yearSelect.value)||2026;return {y:Math.max(1900,Math.min(2100,y)),m:Number(month.value)}}
 function setStatus(s){$('saveState').textContent=s}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value){state={...state,...value};if(value.bgMask===undefined)state.bgMask=100-(value.bgOpacity??100)}}}catch(e){console.warn(e)}historyBaseline=cloneState();historyUndo=[];historyRedo=[];updateHistoryButtons();applySettings();render();setStatus('本地自动保存已开启')}
-function persist(){scheduleHistory();setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
-$('undoAction').addEventListener('click',e=>{e.stopPropagation();undoEdit()});$('redoAction').addEventListener('click',e=>{e.stopPropagation();redoEdit()});
+async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value){state={...state,...value};if(value.bgMask===undefined)state.bgMask=100-(value.bgOpacity??100)}}}catch(e){console.warn(e)}applySettings();render();setStatus('本地自动保存已开启')}
+function persist(){setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
 function applySettings(){if(state.bgMask===undefined)state.bgMask=100-(state.bgOpacity??100);$('bgScaleControl').value=state.bgScale??1;$('bgScaleLabel').textContent=Math.round((state.bgScale??1)*100)+'%';$('bgOpacity').value=state.bgMask;$('bgOpacityLabel').textContent=state.bgMask<0?`白色遮罩 ${Math.abs(state.bgMask)}%`:state.bgMask>0?`黑色遮罩 ${state.bgMask}%`:'无遮罩';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('gridLineWidth').value=state.gridLineWidth??1;$('gridLineWidthLabel').textContent=(state.gridLineWidth??1)+' px';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';syncTemplateGallery();$('posterRatio').value=state.posterRatio||'4/5';$('cellRatio').value=state.cellRatio||'1/1';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff';$('fontPreset').value=state.fontData?'custom':(state.fontPreset||'Georgia,serif');['titleSize','labelSize','dateSize'].forEach(k=>{$(k).value=state[k]||({titleSize:25,labelSize:14,dateSize:16}[k]);$(k+'Label').textContent=$(k).value+' px'});$('paperWidth').value=state.paperWidth??90;$('paperWidthLabel').textContent=(state.paperWidth??90)+'%';$('paperHeight').value=state.paperHeight??75;$('paperHeightLabel').textContent=(state.paperHeight??75)+'%';$('paperNumberInput').value=state.paperNumber??'';$('paperNumberColor').value=state.paperNumberColor||'#171613';$('paperNumberSize').value=state.paperNumberSize??32;$('paperNumberSizeLabel').textContent=(state.paperNumberSize??32)+' px';$('paperMonthNameInput').value=state.paperMonthName??'';$('paperMonthNameColor').value=state.paperMonthNameColor||'#171613';$('paperMonthNameSize').value=state.paperMonthNameSize??16;$('paperMonthNameSizeLabel').textContent=(state.paperMonthNameSize??16)+' px';$('fontStatus').textContent=state.fontData?'已导入：'+(state.fontFileName||'自定义字体'):'可导入你已下载且允许个人使用的字体文件。';applyFontFace()}
 function applyFontFace(){let style=document.getElementById('customFontStyle');if(!style){style=document.createElement('style');style.id='customFontStyle';document.head.append(style)}style.textContent=state.fontData?`@font-face{font-family:'${state.fontName||'ImportedCalendarFont'}';src:url("${state.fontData}");font-display:swap}`:''}
 function activeFont(){return state.fontData&&state.fontPreset==='custom'?`'${state.fontName||'ImportedCalendarFont'}'`: (state.fontPreset||'Georgia,serif')}
@@ -406,15 +330,9 @@ function updatePhotoControls(){
  $('photoOffsetX').value=off.x||0;$('photoOffsetXLabel').textContent=String(Math.round(off.x||0));
  $('photoOffsetY').value=off.y||0;$('photoOffsetYLabel').textContent=String(Math.round(off.y||0));
 }
-function syncTitlePlacement(){
- // 标题节点固定留在 poster-content 中；只切换纸张月份信息的显隐。
- // 避免标题在模板切换时被移动到纸张专属容器，导致旧模板标题消失。
- const heading=$('paperHeading'),isPaper=(state.template||'classic')==='paper';
- heading.hidden=!isPaper;
-}
 function render(){
 const {y,m}=current();if(y<1900||y>2100)return;
-const poster=$('poster');poster.style.setProperty('--poster-ratio',(state.posterRatio||'4/5').replace('/', ' / '));poster.style.setProperty('--grid-scale',String((state.gridSize||58)/58));poster.style.setProperty('--title-color',state.titleColor||'#fff');poster.style.setProperty('--label-color',state.labelColor||'#fff');poster.style.setProperty('--date-color',state.dateColor||'#fff');poster.style.setProperty('--title-font',activeFont());poster.style.setProperty('--label-font',activeFont());poster.style.setProperty('--date-font',activeFont());poster.style.setProperty('--title-size',(state.titleSize||25)+'px');poster.style.setProperty('--label-size',(state.labelSize||14)+'px');poster.style.setProperty('--date-size',(state.dateSize||16)+'px');$('calendarMovable').style.setProperty('--grid-x',(state.gridX||0)+'%');$('calendarMovable').style.setProperty('--grid-y',(state.gridY||0)+'%');$('calendarMovable').style.setProperty('--grid-pinch-scale',String(Math.max(.5,Math.min(2.5,Number(state.gridPinchScale)||1))));poster.dataset.template=state.template||'classic';syncTemplateGallery();syncTitlePlacement();const pw=Number(state.paperWidth??90),ph=Number(state.paperHeight??75);$('paperSheet').style.left=((100-pw)/2)+'%';$('paperSheet').style.width=pw+'%';$('paperSheet').style.right='auto';$('paperSheet').style.top='22%';$('paperSheet').style.height=ph+'%';poster.style.setProperty('--paper-left',((100-pw)/2)+'%');poster.style.setProperty('--paper-width',pw+'%');poster.style.setProperty('--paper-height',ph+'%');poster.style.setProperty('--paper-x',(Number(state.paperX)||0)+'%');poster.style.setProperty('--paper-y',(Number(state.paperY)||0)+'%');$('paperSheet').style.left=`calc(${((100-pw)/2)}% + ${(Number(state.paperX)||0)}%)`;$('paperSheet').style.top=`calc(22% + ${(Number(state.paperY)||0)}%)`;poster.style.setProperty('--paper-number-color',state.paperNumberColor||'#171613');poster.style.setProperty('--paper-number-font',activeFont());poster.style.setProperty('--paper-number-size',(state.paperNumberSize??32)+'px');poster.style.setProperty('--paper-month-name-color',state.paperMonthNameColor||'#171613');poster.style.setProperty('--paper-month-name-font',activeFont());poster.style.setProperty('--paper-month-name-size',(state.paperMonthNameSize??16)+'px');const paperMonths=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];$('paperMonthNumber').textContent=(state.paperNumber!==undefined&&state.paperNumber!==null&&String(state.paperNumber).length)?String(state.paperNumber):String(m+1).padStart(2,'0');$('paperMonthName').textContent=(state.paperMonthName!==undefined&&state.paperMonthName!==null&&String(state.paperMonthName).length)?String(state.paperMonthName):paperMonths[m];$('paperMonthName').setAttribute('contenteditable','true');$('paperMonthName').setAttribute('spellcheck','false');$('paperMonthNumber').setAttribute('contenteditable','true');$('paperMonthNumber').setAttribute('spellcheck','false');poster.style.backgroundImage='none';poster.style.backgroundColor=state.canvasColor||'#aaaaaa';const bgLayer=$('backgroundLayer');bgLayer.innerHTML='';if(state.background){const bgImg=document.createElement('img');bgImg.src=state.background;bgImg.alt='背景图片';bgImg.draggable=false;bgImg.style.objectFit=state.bgFit||'cover';bgImg.style.objectPosition='center center';bgLayer.append(bgImg)}poster.style.setProperty('--bg-zoom',String(Math.max(.01,Math.min(4,Number(state.bgScale)||1))));const mask=Number(state.bgMask)||0;poster.style.setProperty('--bg-overlay-color',mask<0?'#fff':'#000');poster.style.setProperty('--bg-overlay-opacity',String(Math.abs(mask)/100));
+const poster=$('poster');poster.style.setProperty('--poster-ratio',(state.posterRatio||'4/5').replace('/', ' / '));poster.style.setProperty('--grid-scale',String((state.gridSize||58)/58));poster.style.setProperty('--title-color',state.titleColor||'#fff');poster.style.setProperty('--label-color',state.labelColor||'#fff');poster.style.setProperty('--date-color',state.dateColor||'#fff');poster.style.setProperty('--title-font',activeFont());poster.style.setProperty('--label-font',activeFont());poster.style.setProperty('--date-font',activeFont());poster.style.setProperty('--title-size',(state.titleSize||25)+'px');poster.style.setProperty('--label-size',(state.labelSize||14)+'px');poster.style.setProperty('--date-size',(state.dateSize||16)+'px');$('calendarMovable').style.setProperty('--grid-x',(state.gridX||0)+'%');$('calendarMovable').style.setProperty('--grid-y',(state.gridY||0)+'%');$('calendarMovable').style.setProperty('--grid-pinch-scale',String(Math.max(.5,Math.min(2.5,Number(state.gridPinchScale)||1))));poster.dataset.template=state.template||'classic';const pw=Number(state.paperWidth??90),ph=Number(state.paperHeight??75);$('paperSheet').style.left=((100-pw)/2)+'%';$('paperSheet').style.width=pw+'%';$('paperSheet').style.right='auto';$('paperSheet').style.top='22%';$('paperSheet').style.height=ph+'%';poster.style.setProperty('--paper-left',((100-pw)/2)+'%');poster.style.setProperty('--paper-width',pw+'%');poster.style.setProperty('--paper-height',ph+'%');poster.style.setProperty('--paper-number-color',state.paperNumberColor||'#171613');poster.style.setProperty('--paper-number-font',activeFont());poster.style.setProperty('--paper-number-size',(state.paperNumberSize??32)+'px');poster.style.setProperty('--paper-month-name-color',state.paperMonthNameColor||'#171613');poster.style.setProperty('--paper-month-name-font',activeFont());poster.style.setProperty('--paper-month-name-size',(state.paperMonthNameSize??16)+'px');const paperMonths=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];$('paperMonthNumber').textContent=(state.paperNumber!==undefined&&state.paperNumber!==null&&String(state.paperNumber).length)?String(state.paperNumber):String(m+1).padStart(2,'0');$('paperMonthName').textContent=(state.paperMonthName!==undefined&&state.paperMonthName!==null&&String(state.paperMonthName).length)?String(state.paperMonthName):paperMonths[m];$('paperMonthName').setAttribute('contenteditable','true');$('paperMonthName').setAttribute('spellcheck','false');$('paperMonthNumber').setAttribute('contenteditable','true');$('paperMonthNumber').setAttribute('spellcheck','false');poster.style.backgroundImage='none';poster.style.backgroundColor=state.canvasColor||'#aaaaaa';const bgLayer=$('backgroundLayer');bgLayer.innerHTML='';if(state.background){const bgImg=document.createElement('img');bgImg.src=state.background;bgImg.alt='背景图片';bgImg.draggable=false;bgImg.style.objectFit=state.bgFit||'cover';bgImg.style.objectPosition='center center';bgLayer.append(bgImg)}poster.style.setProperty('--bg-zoom',String(Math.max(.01,Math.min(4,Number(state.bgScale)||1))));const mask=Number(state.bgMask)||0;poster.style.setProperty('--bg-overlay-color',mask<0?'#fff':'#000');poster.style.setProperty('--bg-overlay-opacity',String(Math.abs(mask)/100));
 poster.style.setProperty('--grid-alpha',state.gridOpacity/100);poster.style.setProperty('--grid-line-width',(state.gridLineWidth??1)+'px');
 $('posterTitle').textContent=state.title||' ';$('posterTitle').style.setProperty('--title-x',(Number(state.titleX)||0)+'px');$('posterTitle').style.setProperty('--title-y',(Number(state.titleY)||0)+'px');
 const first=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate(),rows=Math.ceil((first+total)/7);
@@ -459,7 +377,7 @@ $('poster').addEventListener('pointerup',finishBgGesture,true);$('poster').addEv
 // iOS Safari/PWA 兼容：阻止预览画布内的双指手势触发网页视口缩放；只在背景区域由上方 pointer 手势更新背景比例。
 $('poster').addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
 $('poster').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});$('poster').addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
-$('poster').addEventListener('click',e=>{if(e.target.closest('.history-controls,.calendar-movable,.poster-title,[contenteditable="true"]')||e.target.closest('#backgroundActions')||e.target.closest('#photoActions'))return;if(bgSuppressClick){e.preventDefault();e.stopImmediatePropagation();bgSuppressClick=false;return}if(state.background){$('backgroundActions').hidden=false}else{$('bgFile').click()}},true);
+$('poster').addEventListener('click',e=>{if(e.target.closest('.calendar-movable,.poster-title,[contenteditable="true"]')||e.target.closest('#backgroundActions')||e.target.closest('#photoActions'))return;if(bgSuppressClick){e.preventDefault();e.stopImmediatePropagation();bgSuppressClick=false;return}if(state.background){$('backgroundActions').hidden=false}else{$('bgFile').click()}},true);
 $('uploadPhoto').onclick=()=>{if(!selected){alert('请先点击日历中的一个日期方格');return}$('photoFile').click()};
 $('photoFile').onchange=async e=>{try{if(!selected)throw new Error('请先选择日期');state.photos[selected]=await readImage(e.target.files[0]);render();persist()}catch(err){if(err.message)alert(err.message)}e.target.value=''};
 $('removePhoto').onclick=()=>{if(!selected){alert('请先选择日期');return}delete state.photos[selected];render();persist()};
@@ -470,11 +388,6 @@ $('month').onchange=()=>{selected=null;$('selectedDate').textContent='尚未选�
 $('year').onchange=()=>{selected=null;$('selectedDate').textContent='尚未选择日期';render()};
 $('paperWidth').oninput=e=>{state.paperWidth=Number(e.target.value);$('paperWidthLabel').textContent=state.paperWidth+'%';render();persist()};
 $('paperHeight').oninput=e=>{state.paperHeight=Number(e.target.value);$('paperHeightLabel').textContent=state.paperHeight+'%';render();persist()};
-// 纸张月历：拖动纸张露出的边缘即可移动整张纸及其内部内容。
-const paperSheetEl=$('paperSheet');let paperDrag=null;
-paperSheetEl.addEventListener('pointerdown',e=>{if((state.template||'classic')!=='paper'||(e.button!==undefined&&e.button!==0))return;const pr=$('poster').getBoundingClientRect();paperDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,posterW:Math.max(1,pr.width),posterH:Math.max(1,pr.height),originX:Number(state.paperX)||0,originY:Number(state.paperY)||0,moved:false};try{paperSheetEl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();});
-paperSheetEl.addEventListener('pointermove',e=>{if(!paperDrag||e.pointerId!==paperDrag.id)return;const pw=Number(state.paperWidth??90),ph=Number(state.paperHeight??75),dx=(e.clientX-paperDrag.startX)/paperDrag.posterW*100,dy=(e.clientY-paperDrag.startY)/paperDrag.posterH*100;state.paperX=Math.max(-((100-pw)/2),Math.min((100-pw)/2,paperDrag.originX+dx));state.paperY=Math.max(0-22,Math.min(100-22-ph,paperDrag.originY+dy));if(Math.hypot(dx,dy)>0.3)paperDrag.moved=true;$('poster').style.setProperty('--paper-x',state.paperX+'%');$('poster').style.setProperty('--paper-y',state.paperY+'%');paperSheetEl.style.left=`calc(${((100-pw)/2)}% + ${state.paperX}%)`;paperSheetEl.style.top=`calc(22% + ${state.paperY}%)`;e.preventDefault();});
-const finishPaperDrag=e=>{if(!paperDrag||e.pointerId!==paperDrag.id)return;if(paperDrag.moved)persist();paperDrag=null;};paperSheetEl.addEventListener('pointerup',finishPaperDrag);paperSheetEl.addEventListener('pointercancel',finishPaperDrag);
 $('paperNumberInput').oninput=e=>{state.paperNumber=e.target.value;render();persist()};
 $('paperNumberColor').oninput=e=>{state.paperNumberColor=e.target.value;render();persist()};
 $('paperNumberSize').oninput=e=>{state.paperNumberSize=Number(e.target.value);$('paperNumberSizeLabel').textContent=state.paperNumberSize+' px';render();persist()};$('paperMonthNameInput').oninput=e=>{state.paperMonthName=e.target.value;render();persist()};$('paperMonthNameColor').oninput=e=>{state.paperMonthNameColor=e.target.value;render();persist()};$('paperMonthNameSize').oninput=e=>{state.paperMonthNameSize=Number(e.target.value);$('paperMonthNameSizeLabel').textContent=state.paperMonthNameSize+' px';render();persist()};
@@ -488,31 +401,8 @@ $('paperMonthNumber').addEventListener('input',()=>{state.paperNumber=$('paperMo
 $('posterTitle').addEventListener('click',e=>e.stopPropagation());
 // 手机端底部分类工具栏：图片预览保持固定，切换分类时只更换下方设置面板。
 const mobileTabs=$('mobileTabs');
-// 手机端将每个功能分类拆成横向分页：按 layout-group / h3 标题分组，左右滑动切换设置页。
-function buildPanelSwipe(panel){
- if(panel.dataset.swipeBuilt==='1')return;
- const title=panel.querySelector(':scope > h2');if(!title)return;
- const nodes=Array.from(panel.children).filter(n=>n!==title);
- const track=document.createElement('div');track.className='panel-track';
- let current=null;
- const startSlide=()=>{current=document.createElement('div');current.className='panel-slide';track.appendChild(current);};
- nodes.forEach(node=>{
-   if(panel.dataset.category==='font'&&node.classList?.contains('text-page')){current=null;const slide=document.createElement('div');slide.className='panel-slide';slide.appendChild(node);track.appendChild(slide);return;}
-   const isGroup=node.classList?.contains('layout-group');
-   const isHeading=node.tagName==='H3';
-   if(isGroup){current=null;const slide=document.createElement('div');slide.className='panel-slide';slide.appendChild(node);track.appendChild(slide);return;}
-   if(isHeading){startSlide();current.appendChild(node);return;}
-   if(!current)startSlide();
-   current.appendChild(node);
- });
- const hint=document.createElement('div');hint.className='panel-swipe-hint';
- const update=()=>{const total=track.children.length;const index=Math.min(total,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))+1);hint.textContent=total>1?`← 左右滑动查看更多 · ${index} / ${total} →`:'当前功能';};
- track.addEventListener('scroll',update,{passive:true});
- panel.append(title,hint,track);panel.dataset.swipeBuilt='1';requestAnimationFrame(update);
-}
-if(window.matchMedia('(max-width: 850px)').matches)document.querySelectorAll('.sidebar .panel').forEach(buildPanelSwipe);
-function activatePanel(name,expand=true){document.querySelectorAll('.sidebar .panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.category===name));mobileTabs.querySelectorAll('button').forEach(tab=>tab.classList.toggle('active',tab.dataset.panel===name));if(expand){document.querySelector('.app')?.classList.add('editing-expanded');setDockHeight(Math.min(window.innerHeight*.46,window.innerHeight-210));}}
-mobileTabs.querySelectorAll('button').forEach(tab=>tab.addEventListener('click',()=>activatePanel(tab.dataset.panel,true)));
+function activatePanel(name){document.querySelectorAll('.sidebar .panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.category===name));mobileTabs.querySelectorAll('button').forEach(tab=>tab.classList.toggle('active',tab.dataset.panel===name));}
+mobileTabs.querySelectorAll('button').forEach(tab=>tab.addEventListener('click',()=>activatePanel(tab.dataset.panel)));
 // 单指拖动底部工具栏顶部把手：向下收起工具栏、向上展开；预览区自动获得空间，海报按原比例放大。
 const dockGrabber=$('dockGrabber'),dock=$('mobileDock');let dockDrag=null;
 function setDockHeight(px){const min=88,max=Math.min(window.innerHeight*.62,window.innerHeight-220);const h=Math.max(min,Math.min(max,px));dock.style.setProperty('--dock-height',h+'px');}
@@ -524,12 +414,12 @@ let dockTouchStart=null;
 dockGrabber.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;dockTouchStart={y:e.touches[0].clientY,h:dock.getBoundingClientRect().height};e.preventDefault()},{passive:false});
 dockGrabber.addEventListener('touchmove',e=>{if(!dockTouchStart||e.touches.length!==1)return;setDockHeight(dockTouchStart.h-(e.touches[0].clientY-dockTouchStart.y));e.preventDefault()},{passive:false});
 const endDockTouch=()=>{dockTouchStart=null};dockGrabber.addEventListener('touchend',endDockTouch,{passive:true});dockGrabber.addEventListener('touchcancel',endDockTouch,{passive:true});
-activatePanel('photos',false);
+activatePanel('photos');
 $('gridLineWidth').oninput=e=>{state.gridLineWidth=Number(e.target.value);$('gridLineWidthLabel').textContent=state.gridLineWidth+' px';render();persist()};
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};
 $('template').onchange=e=>{state.template=e.target.value;render();persist()};
-function syncTemplateGallery(){const isPaper=(state.template||'classic')==='paper';document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')));['paperSizeControls','paperNumberControls','paperMonthNameControls'].forEach(id=>{const el=$(id);if(!el)return;el.hidden=!isPaper;el.style.removeProperty('display')})}
+function syncTemplateGallery(){document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')));$('paperSizeControls').hidden=(state.template||'classic')!=='paper'}
 document.querySelectorAll('[data-template-choice]').forEach(card=>card.addEventListener('click',()=>{$('template').value=card.dataset.templateChoice;$('template').dispatchEvent(new Event('change',{bubbles:true}));syncTemplateGallery()}));
 syncTemplateGallery();
 $('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};
@@ -574,6 +464,7 @@ function finishTitleDrag(e){if(!titleDrag||e.pointerId!==titleDrag.id)return;con
 document.addEventListener('pointerup',finishTitleDrag,true);document.addEventListener('pointercancel',finishTitleDrag,true);
 $('fontPreset').onchange=e=>{state.fontPreset=e.target.value;if(e.target.value==='custom'&&!state.fontData){alert('请先导入字体文件');state.fontPreset='Georgia,serif';e.target.value=state.fontPreset}render();persist()};$('uploadFont').onclick=()=>$('fontFile').click();$('fontFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!['ttf','otf','woff','woff2'].includes(ext)){alert('请选择 TTF、OTF、WOFF 或 WOFF2 字体文件');e.target.value='';return}try{state.fontData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(f)});state.fontFileName=f.name;state.fontName='ImportedCalendarFont';state.fontPreset='custom';$('fontPreset').value='custom';applyFontFace();await document.fonts.load(`16px '${state.fontName}'`);$('fontStatus').textContent='已导入：'+f.name;render();persist()}catch(err){alert('字体导入失败，请换一个字体文件重试。')}e.target.value=''};$('removeFont').onclick=()=>{state.fontData=null;state.fontFileName='';state.fontPreset='Georgia,serif';$('fontPreset').value=state.fontPreset;applyFontFace();$('fontStatus').textContent='已移除自定义字体。';render();persist()};['titleSize','labelSize','dateSize'].forEach(k=>$(k).oninput=e=>{state[k]=Number(e.target.value);$(k+'Label').textContent=state[k]+' px';render();persist()});
 $('clearMonth').onclick=()=>{if(!confirm('清空当前月份的所有照片？'))return;const {y,m}=current();const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;Object.keys(state.photos).filter(k=>k.startsWith(prefix)).forEach(k=>delete state.photos[k]);render();persist()};
+$('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},photoScales:{},weekdays:['mon','tue','wed','thu','fri','sat','sun'],background:null,bgOpacity:100,bgMask:0,bgFit:'cover',bgScale:1,bgOffset:{x:0,y:0},canvasColor:'#aaaaaa',gridOpacity:100,gridLineWidth:1,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',cellRatio:'1/1',gridSize:58,gridPinchScale:1,gridX:0,gridY:0,titleX:0,titleY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16,paperWidth:90,paperHeight:75,paperNumber:'',paperNumberColor:'#171613',paperNumberSize:32,paperMonthName:'',paperMonthNameColor:'#171613',paperMonthNameSize:16,dateLabels:{}};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
 function imageFrom(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 function drawCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0},zoom=1){const base=fit==='contain'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),s=base*zoom,dw=img.width*s,dh=img.height*s;if(fit==='contain'||zoom<1){const dx=x+(w-dw)/2+(offset.x||0)*w/200,dy=y+(h-dh)/2+(offset.y||0)*h/200;ctx.drawImage(img,dx,dy,dw,dh)}else{const sw=w/s,sh=h/s,extraX=img.width-sw,extraY=img.height-sh,sx=extraX*(.5+(offset.x||0)/200),sy=extraY*(.5+(offset.y||0)/200);ctx.drawImage(img,Math.max(0,Math.min(extraX,sx)),Math.max(0,Math.min(extraY,sy)),sw,sh,x,y,w,h)}}
 function drawPhotoCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0},zoom=1){const ox=Math.max(-50,Math.min(50,Number(offset.x)||0)),oy=Math.max(-50,Math.min(50,Number(offset.y)||0));const base=fit==='contain'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),s=base*zoom,dw=img.width*s,dh=img.height*s;const dx=x+(w-dw)/2-ox*(zoom-1)*w/100,dy=y+(h-dh)/2-oy*(zoom-1)*h/100;ctx.drawImage(img,dx,dy,dw,dh)}

@@ -145,11 +145,12 @@ body.calendar-text-editing .poster{overflow:hidden}
 }
 
 
-/* 文字编辑：同一目标的颜色与字号并排显示 */
-.text-style-row{display:grid;grid-template-columns:minmax(82px,.7fr) minmax(0,1.6fr);gap:12px;align-items:end}
-.text-style-row .field{min-width:0;margin:8px 0}
-.text-style-row input[type="color"]{width:100%;height:36px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff}
-.text-style-row input[type="range"]{width:100%;min-width:0}
+/* 每个文字对象：颜色选择器与字号滑杆固定并排，不在窄屏换行 */
+.text-style-row{display:grid;grid-template-columns:minmax(96px,0.85fr) minmax(0,1.5fr);gap:10px;align-items:end;width:100%;}
+.text-style-row .field{display:flex;flex-direction:column;min-width:0;margin:8px 0;}
+.text-style-row .field label{white-space:nowrap;}
+.text-style-row input[type="color"]{display:block;width:100%;min-width:0;height:36px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff;}
+.text-style-row input[type="range"]{display:block;width:100%;min-width:0;margin:10px 0;}
 
 </style>
 </head>

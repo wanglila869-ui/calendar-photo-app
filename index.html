@@ -45,6 +45,16 @@ button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:not-allow
 body.calendar-text-editing{overscroll-behavior:none}
 body.calendar-text-editing .poster{overflow:hidden}
 
+/* 纸张模板：空白纸面可直接按住拖动，文字与日期格仍可正常操作 */
+.poster[data-template="paper"] .poster-content{z-index:3;pointer-events:none}
+.poster[data-template="paper"] .poster-content>*{pointer-events:auto}
+.poster[data-template="paper"] .calendar-movable{pointer-events:none}
+.poster[data-template="paper"] .weekdays,.poster[data-template="paper"] .days{pointer-events:auto}
+/* 预览区左下角的撤销 / 重做 */
+.history-controls{position:absolute;z-index:90;left:9px;bottom:9px;display:flex;gap:6px;align-items:center}
+.history-controls button{width:36px;height:34px;padding:0;border:1px solid #ffffff88;border-radius:9px;background:rgba(30,30,28,.62);color:#fff;font-size:20px;line-height:1;backdrop-filter:blur(8px);box-shadow:0 2px 8px #0002;touch-action:manipulation}
+.history-controls button:disabled{opacity:.32;filter:grayscale(1)}
+@media(max-width:850px){.history-controls{left:7px;bottom:7px}.history-controls button{width:34px;height:32px;font-size:19px}}
 @media(max-width:850px){.panel h2{cursor:pointer}.panel h2:after{content:'⌄';font-size:15px;color:var(--muted);margin-left:8px}.panel.collapsed>:not(h2){display:none}.panel.collapsed h2:after{content:'＋'}}
 .day .hint{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0006;font-size:11px;opacity:0;transition:opacity .15s;z-index:3;pointer-events:none}
 .day:hover .hint,.day.selected .hint{opacity:1}
@@ -52,7 +62,7 @@ body.calendar-text-editing .poster{overflow:hidden}
 .day.empty{cursor:default;background:transparent}
 .poster[data-template="editorial"] .poster-title{text-transform:uppercase;letter-spacing:.18em;font-weight:600}.poster[data-template="editorial"] .weekdays{letter-spacing:.16em;font-size:clamp(8px,1vw,12px)}.poster[data-template="minimal"] .day{background:rgba(255,255,255,.015)}.poster[data-template="minimal"] .poster-title{text-shadow:none}.poster[data-template="minimal"] .weekdays{text-shadow:none}
 /* 纸张月历模板：独立纸张底板，不改变其他模板 */
-.paper-sheet{display:none;position:absolute;z-index:1;left:calc(5% + var(--paper-x,0%));width:90%;top:calc(22% + var(--paper-y,0%));height:75%;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background-color:#f5f1e8;background-image:radial-gradient(ellipse at 18% 22%,rgba(160,145,120,.08),transparent 38%),radial-gradient(ellipse at 82% 76%,rgba(170,155,130,.07),transparent 42%),repeating-linear-gradient(8deg,rgba(120,105,80,.018) 0px,rgba(120,105,80,.018) 1px,transparent 1px,transparent 4px);box-shadow:0 7px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.12);}
+.paper-sheet{display:none;position:absolute;z-index:2;left:calc(5% + var(--paper-x,0%));width:90%;top:calc(22% + var(--paper-y,0%));height:75%;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background-color:#f5f1e8;background-image:radial-gradient(ellipse at 18% 22%,rgba(160,145,120,.08),transparent 38%),radial-gradient(ellipse at 82% 76%,rgba(170,155,130,.07),transparent 42%),repeating-linear-gradient(8deg,rgba(120,105,80,.018) 0px,rgba(120,105,80,.018) 1px,transparent 1px,transparent 4px);box-shadow:0 7px 22px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.12);}
 .paper-sheet:active{cursor:grabbing}.paper-sheet:before{content:"";position:absolute;top:-12px;left:44%;width:12%;height:27px;background:rgba(218,211,190,.88);box-shadow:0 1px 3px #0002;transform:rotate(-1deg)}
 .paper-heading{display:none;align-items:center;justify-content:space-between;gap:10px;color:var(--title-color,#171613);font-family:var(--title-font,Arial,sans-serif);font-size:var(--title-size,32px);font-weight:400;line-height:1;margin:0 0 5%;padding:0;letter-spacing:-.035em}.paper-heading #paperMonthNumber,.paper-heading #paperMonthName{flex:0 0 auto}.paper-heading #paperMonthNumber{color:var(--paper-number-color,#171613);font-family:var(--paper-number-font,Georgia,serif);font-size:var(--paper-number-size,32px);font-weight:400;line-height:1}.paper-heading #paperMonthName{color:var(--paper-month-name-color,#171613);font-family:var(--paper-month-name-font,Georgia,serif);font-size:var(--paper-month-name-size,16px);font-weight:400;line-height:1}
 .poster[data-template="paper"] .paper-sheet{display:block}
@@ -142,6 +152,18 @@ body.calendar-text-editing .poster{overflow:hidden}
  .panel-slide .text-style-row input[type=color]{height:30px}
  .panel-slide .template-card{flex-basis:76px;font-size:10px}
  .panel-slide .template-thumb{height:56px}
+ /* 文字模块进一步压缩：分组内边距、字段高度和说明文字更紧凑 */
+ .panel[data-category="font"] .panel-slide{gap:5px;padding-right:1px}
+ .panel[data-category="font"] .panel-slide>.layout-group{padding:6px;gap:5px;border-radius:8px}
+ .panel[data-category="font"] .panel-slide .layout-group h3{font-size:10px;margin:0}
+ .panel[data-category="font"] .panel-slide .layout-group>.field{padding:4px 5px;gap:2px}
+ .panel[data-category="font"] .panel-slide .layout-group>.field:has(#titleInput),
+ .panel[data-category="font"] .panel-slide .layout-group>.field:has(#paperNumberInput),
+ .panel[data-category="font"] .panel-slide .layout-group>.field:has(#paperMonthNameInput){grid-column:1/-1}
+ .panel[data-category="font"] .panel-slide .text-style-row{gap:4px}
+ .panel[data-category="font"] .panel-slide .text-style-row .field{padding:4px;gap:2px}
+ .panel[data-category="font"] .panel-slide .note{font-size:9px;line-height:1.3;margin:2px 0}
+ .panel[data-category="font"] .panel-slide .font-preview{font-size:9px}
  .app.editing-expanded .preview-wrap{flex:1 1 0;min-height:0}
 }
 @media(max-width:560px){.app{padding-top:env(safe-area-inset-top)}.poster{padding-left:7px;padding-right:7px}.day .number{top:3px;left:4px}.toolbar .control,.toolbar button{padding:7px 8px;font-size:11px}}
@@ -204,6 +226,7 @@ body.calendar-text-editing .poster{overflow:hidden}
   </div>
   <section class="poster" id="poster" aria-label="月历画布；点击空白背景可上传或替换，双指捏合可缩放背景">
     <div class="background-layer" id="backgroundLayer"></div>
+    <div class="history-controls" aria-label="撤销和重做"><button type="button" id="undoAction" aria-label="撤销" title="撤销" disabled>↩️</button><button type="button" id="redoAction" aria-label="重做" title="重做" disabled>↪️</button></div>
     <div class="background-actions" id="backgroundActions" hidden role="dialog" aria-label="背景图片功能选择"><div class="action-title">背景图片</div><button type="button" class="primary" id="bgActionReplace">替换图片</button><button type="button" id="bgActionAdjust">调整背景</button><button type="button" id="bgActionRemove">移除背景</button><button type="button" id="bgActionCancel">取消</button></div>
     <div class="photo-actions" id="photoActions" hidden role="dialog" aria-label="日历照片功能选择"><div class="action-title" id="photoActionTitle">日历照片</div><button type="button" class="primary" id="photoActionReplace">替换照片</button><button type="button" id="photoActionCrop">裁切照片</button><button type="button" id="photoActionRemove">删除照片</button><button type="button" id="photoActionCancel">取消</button></div>
     <div class="paper-sheet" id="paperSheet" aria-hidden="true"></div>
@@ -280,10 +303,6 @@ body.calendar-text-editing .poster{overflow:hidden}
       <div class="field"><label for="gridOpacity">网格线透明度 <span id="gridOpacityLabel">100%</span></label><input id="gridOpacity" type="range" min="0" max="100" value="100"></div>
     </div>
 
-    <div class="layout-group reset-group">
-      <button id="resetAll" class="full">重置全部内容</button>
-      <p class="note">重置会清除本地保存的照片、背景和标题设置。</p>
-    </div>
   </section>
   <section class="panel" data-category="font">
     <h2><span>文字编辑与字体</span><span class="step">04 / TEXT</span></h2>
@@ -340,6 +359,16 @@ const names=['January','February','March','April','May','June','July','August','
 const DB='calendar-recap-local-v1', STORE='projects';
 let state={photos:{},photoOffsets:{},photoScales:{},weekdays:['mon','tue','wed','thu','fri','sat','sun'],background:null,bgOpacity:100,bgMask:0,bgFit:'cover',bgScale:1,bgOffset:{x:0,y:0},canvasColor:'#aaaaaa',gridOpacity:100,gridLineWidth:1,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',cellRatio:'1/1',gridSize:58,gridPinchScale:1,gridX:0,gridY:0,titleX:0,titleY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16,paperWidth:90,paperHeight:75,paperX:0,paperY:0,paperNumber:'',paperNumberColor:'#171613',paperNumberSize:32,paperMonthName:'',paperMonthNameColor:'#171613',paperMonthNameSize:16,dateLabels:{}};
 let selected=null,db=null,saveTimer=null;
+let historyUndo=[],historyRedo=[],historyBaseline=null,historyTimer=null,historySuspend=false;
+const HISTORY_LIMIT=35;
+function cloneState(){return {...state,photos:{...(state.photos||{})},photoOffsets:{...(state.photoOffsets||{})},photoScales:{...(state.photoScales||{})},weekdays:[...(state.weekdays||[])],bgOffset:{...(state.bgOffset||{})},dateLabels:{...(state.dateLabels||{})}}}
+function historyChanged(a,b){try{return JSON.stringify(a)!==JSON.stringify(b)}catch(_){return true}}
+function updateHistoryButtons(){const u=$('undoAction'),r=$('redoAction');if(u)u.disabled=historyUndo.length===0;if(r)r.disabled=historyRedo.length===0}
+function scheduleHistory(){if(historySuspend)return;clearTimeout(historyTimer);historyTimer=setTimeout(()=>{const now=cloneState();if(historyBaseline&&historyChanged(historyBaseline,now)){historyUndo.push(historyBaseline);if(historyUndo.length>HISTORY_LIMIT)historyUndo.shift();historyRedo=[];historyBaseline=now;updateHistoryButtons()}},450)}
+function applyHistorySnapshot(snapshot){state={...snapshot};applySettings();render();updatePhotoControls();historyBaseline=cloneState();updateHistoryButtons();historySuspend=true;persist();historySuspend=false}
+function undoEdit(){clearTimeout(historyTimer);const now=cloneState();if(historyBaseline&&historyChanged(historyBaseline,now)){historyUndo.push(historyBaseline);historyBaseline=now;}if(!historyUndo.length){updateHistoryButtons();return}historyRedo.push(now);const previous=historyUndo.pop();applyHistorySnapshot(previous)}
+function redoEdit(){clearTimeout(historyTimer);if(!historyRedo.length)return;const now=cloneState();historyUndo.push(now);if(historyUndo.length>HISTORY_LIMIT)historyUndo.shift();const next=historyRedo.pop();applyHistorySnapshot(next)}
+
 const month=$('month');
 names.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;month.append(o)});
 month.value=6;
@@ -350,8 +379,9 @@ function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).
 function current(){const y=Number(yearSelect.value)||2026;return {y:Math.max(1900,Math.min(2100,y)),m:Number(month.value)}}
 function setStatus(s){$('saveState').textContent=s}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value){state={...state,...value};if(value.bgMask===undefined)state.bgMask=100-(value.bgOpacity??100)}}}catch(e){console.warn(e)}applySettings();render();setStatus('本地自动保存已开启')}
-function persist(){setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
+async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value){state={...state,...value};if(value.bgMask===undefined)state.bgMask=100-(value.bgOpacity??100)}}}catch(e){console.warn(e)}historyBaseline=cloneState();historyUndo=[];historyRedo=[];updateHistoryButtons();applySettings();render();setStatus('本地自动保存已开启')}
+function persist(){scheduleHistory();setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
+$('undoAction').addEventListener('click',e=>{e.stopPropagation();undoEdit()});$('redoAction').addEventListener('click',e=>{e.stopPropagation();redoEdit()});
 function applySettings(){if(state.bgMask===undefined)state.bgMask=100-(state.bgOpacity??100);$('bgScaleControl').value=state.bgScale??1;$('bgScaleLabel').textContent=Math.round((state.bgScale??1)*100)+'%';$('bgOpacity').value=state.bgMask;$('bgOpacityLabel').textContent=state.bgMask<0?`白色遮罩 ${Math.abs(state.bgMask)}%`:state.bgMask>0?`黑色遮罩 ${state.bgMask}%`:'无遮罩';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('gridLineWidth').value=state.gridLineWidth??1;$('gridLineWidthLabel').textContent=(state.gridLineWidth??1)+' px';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';syncTemplateGallery();$('posterRatio').value=state.posterRatio||'4/5';$('cellRatio').value=state.cellRatio||'1/1';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff';$('fontPreset').value=state.fontData?'custom':(state.fontPreset||'Georgia,serif');['titleSize','labelSize','dateSize'].forEach(k=>{$(k).value=state[k]||({titleSize:25,labelSize:14,dateSize:16}[k]);$(k+'Label').textContent=$(k).value+' px'});$('paperWidth').value=state.paperWidth??90;$('paperWidthLabel').textContent=(state.paperWidth??90)+'%';$('paperHeight').value=state.paperHeight??75;$('paperHeightLabel').textContent=(state.paperHeight??75)+'%';$('paperNumberInput').value=state.paperNumber??'';$('paperNumberColor').value=state.paperNumberColor||'#171613';$('paperNumberSize').value=state.paperNumberSize??32;$('paperNumberSizeLabel').textContent=(state.paperNumberSize??32)+' px';$('paperMonthNameInput').value=state.paperMonthName??'';$('paperMonthNameColor').value=state.paperMonthNameColor||'#171613';$('paperMonthNameSize').value=state.paperMonthNameSize??16;$('paperMonthNameSizeLabel').textContent=(state.paperMonthNameSize??16)+' px';$('fontStatus').textContent=state.fontData?'已导入：'+(state.fontFileName||'自定义字体'):'可导入你已下载且允许个人使用的字体文件。';applyFontFace()}
 function applyFontFace(){let style=document.getElementById('customFontStyle');if(!style){style=document.createElement('style');style.id='customFontStyle';document.head.append(style)}style.textContent=state.fontData?`@font-face{font-family:'${state.fontName||'ImportedCalendarFont'}';src:url("${state.fontData}");font-display:swap}`:''}
 function activeFont(){return state.fontData&&state.fontPreset==='custom'?`'${state.fontName||'ImportedCalendarFont'}'`: (state.fontPreset||'Georgia,serif')}
@@ -409,7 +439,7 @@ $('poster').addEventListener('pointerup',finishBgGesture,true);$('poster').addEv
 // iOS Safari/PWA 兼容：阻止预览画布内的双指手势触发网页视口缩放；只在背景区域由上方 pointer 手势更新背景比例。
 $('poster').addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
 $('poster').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});$('poster').addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
-$('poster').addEventListener('click',e=>{if(e.target.closest('.calendar-movable,.poster-title,[contenteditable="true"]')||e.target.closest('#backgroundActions')||e.target.closest('#photoActions'))return;if(bgSuppressClick){e.preventDefault();e.stopImmediatePropagation();bgSuppressClick=false;return}if(state.background){$('backgroundActions').hidden=false}else{$('bgFile').click()}},true);
+$('poster').addEventListener('click',e=>{if(e.target.closest('.history-controls,.calendar-movable,.poster-title,[contenteditable="true"]')||e.target.closest('#backgroundActions')||e.target.closest('#photoActions'))return;if(bgSuppressClick){e.preventDefault();e.stopImmediatePropagation();bgSuppressClick=false;return}if(state.background){$('backgroundActions').hidden=false}else{$('bgFile').click()}},true);
 $('uploadPhoto').onclick=()=>{if(!selected){alert('请先点击日历中的一个日期方格');return}$('photoFile').click()};
 $('photoFile').onchange=async e=>{try{if(!selected)throw new Error('请先选择日期');state.photos[selected]=await readImage(e.target.files[0]);render();persist()}catch(err){if(err.message)alert(err.message)}e.target.value=''};
 $('removePhoto').onclick=()=>{if(!selected){alert('请先选择日期');return}delete state.photos[selected];render();persist()};
@@ -523,7 +553,6 @@ function finishTitleDrag(e){if(!titleDrag||e.pointerId!==titleDrag.id)return;con
 document.addEventListener('pointerup',finishTitleDrag,true);document.addEventListener('pointercancel',finishTitleDrag,true);
 $('fontPreset').onchange=e=>{state.fontPreset=e.target.value;if(e.target.value==='custom'&&!state.fontData){alert('请先导入字体文件');state.fontPreset='Georgia,serif';e.target.value=state.fontPreset}render();persist()};$('uploadFont').onclick=()=>$('fontFile').click();$('fontFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!['ttf','otf','woff','woff2'].includes(ext)){alert('请选择 TTF、OTF、WOFF 或 WOFF2 字体文件');e.target.value='';return}try{state.fontData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(f)});state.fontFileName=f.name;state.fontName='ImportedCalendarFont';state.fontPreset='custom';$('fontPreset').value='custom';applyFontFace();await document.fonts.load(`16px '${state.fontName}'`);$('fontStatus').textContent='已导入：'+f.name;render();persist()}catch(err){alert('字体导入失败，请换一个字体文件重试。')}e.target.value=''};$('removeFont').onclick=()=>{state.fontData=null;state.fontFileName='';state.fontPreset='Georgia,serif';$('fontPreset').value=state.fontPreset;applyFontFace();$('fontStatus').textContent='已移除自定义字体。';render();persist()};['titleSize','labelSize','dateSize'].forEach(k=>$(k).oninput=e=>{state[k]=Number(e.target.value);$(k+'Label').textContent=state[k]+' px';render();persist()});
 $('clearMonth').onclick=()=>{if(!confirm('清空当前月份的所有照片？'))return;const {y,m}=current();const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;Object.keys(state.photos).filter(k=>k.startsWith(prefix)).forEach(k=>delete state.photos[k]);render();persist()};
-$('resetAll').onclick=()=>{if(!confirm('确定重置全部内容？此操作无法撤销。'))return;state={photos:{},photoOffsets:{},photoScales:{},weekdays:['mon','tue','wed','thu','fri','sat','sun'],background:null,bgOpacity:100,bgMask:0,bgFit:'cover',bgScale:1,bgOffset:{x:0,y:0},canvasColor:'#aaaaaa',gridOpacity:100,gridLineWidth:1,photoFit:'cover',title:'july recap',template:'classic',posterRatio:'4/5',cellRatio:'1/1',gridSize:58,gridPinchScale:1,gridX:0,gridY:0,titleX:0,titleY:0,titleColor:'#ffffff',labelColor:'#ffffff',dateColor:'#ffffff',fontPreset:'Georgia,serif',fontData:null,fontName:'ImportedCalendarFont',titleSize:25,labelSize:14,dateSize:16,paperWidth:90,paperHeight:75,paperX:0,paperY:0,paperNumber:'',paperNumberColor:'#171613',paperNumberSize:32,paperMonthName:'',paperMonthNameColor:'#171613',paperMonthNameSize:16,dateLabels:{}};selected=null;$('selectedDate').textContent='尚未选择日期';applySettings();render();persist()};
 function imageFrom(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 function drawCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0},zoom=1){const base=fit==='contain'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),s=base*zoom,dw=img.width*s,dh=img.height*s;if(fit==='contain'||zoom<1){const dx=x+(w-dw)/2+(offset.x||0)*w/200,dy=y+(h-dh)/2+(offset.y||0)*h/200;ctx.drawImage(img,dx,dy,dw,dh)}else{const sw=w/s,sh=h/s,extraX=img.width-sw,extraY=img.height-sh,sx=extraX*(.5+(offset.x||0)/200),sy=extraY*(.5+(offset.y||0)/200);ctx.drawImage(img,Math.max(0,Math.min(extraX,sx)),Math.max(0,Math.min(extraY,sy)),sw,sh,x,y,w,h)}}
 function drawPhotoCover(ctx,img,x,y,w,h,fit,offset={x:0,y:0},zoom=1){const ox=Math.max(-50,Math.min(50,Number(offset.x)||0)),oy=Math.max(-50,Math.min(50,Number(offset.y)||0));const base=fit==='contain'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),s=base*zoom,dw=img.width*s,dh=img.height*s;const dx=x+(w-dw)/2-ox*(zoom-1)*w/100,dy=y+(h-dh)/2-oy*(zoom-1)*h/100;ctx.drawImage(img,dx,dy,dw,dh)}

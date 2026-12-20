@@ -1,5 +1,5 @@
-/* 月历照片编辑器 v46：优先获取最新页面，离线时回退缓存 */
-const CACHE = 'calendar-recap-pwa-v46';
+/* 月历照片编辑器 v47：优先获取最新页面，离线时回退缓存 */
+const CACHE = 'calendar-recap-pwa-v47';
 const CACHE_PREFIX = 'calendar-recap-pwa-';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

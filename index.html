@@ -121,6 +121,29 @@ body.calendar-text-editing .poster{overflow:hidden}
 
 
 
+
+/* 底部双层操作区：内容面板在上，功能分类导航固定在最底部 */
+.template-gallery{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.template-gallery::-webkit-scrollbar{display:none}
+.template-card{flex:0 0 94px;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:5px;border:1px solid var(--line);border-radius:9px;background:#fffefa;color:var(--ink);font-size:11px}
+.template-card.active{border:2px solid #a6e900;padding:4px;box-shadow:0 0 0 1px #a6e90033}
+.template-thumb{height:76px;position:relative;display:block;overflow:hidden;border-radius:4px;background:#777}
+.template-thumb:before{content:'';position:absolute;inset:10px 8px 7px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.65)}
+.template-thumb i{position:absolute;left:15px;right:15px;top:17px;height:5px;background:rgba(255,255,255,.85)}
+.template-thumb b{position:absolute;left:15px;right:15px;top:27px;bottom:13px;background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),rgba(255,255,255,.8) calc(25% - 1px) 25%),repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),rgba(255,255,255,.8) calc(25% - 1px) 25%)}
+.template-thumb em{position:absolute;left:15px;top:29px;width:14px;height:12px;background:#d7d3c9;opacity:.75}
+.thumb-editorial{background:#292929}.thumb-editorial:before{inset:7px 8px;background:#eee}.thumb-editorial i{background:#222;top:14px}.thumb-editorial b{background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#777 calc(25% - 1px) 25%),repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#777 calc(25% - 1px) 25%}
+.thumb-minimal{background:#f4f1e9}.thumb-minimal:before{border-color:#aaa;background:#faf9f5}.thumb-minimal i{background:#555}.thumb-minimal b{background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#aaa calc(25% - 1px) 25%),repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#aaa calc(25% - 1px) 25%)}
+.thumb-paper{background:#527e7c}.thumb-paper:before{inset:8px 7px 6px;background:#f3efe5;border:0;box-shadow:0 2px 5px #0004}.thumb-paper i{left:18px;right:18px;top:17px;background:#282722}.thumb-paper b{left:14px;right:14px;top:29px;bottom:12px;background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#777 calc(25% - 1px) 25%),repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#777 calc(25% - 1px) 25%)}
+@media(max-width:850px){
+ .mobile-dock{height:var(--dock-height,32dvh);min-height:150px}
+ .mobile-dock .sidebar{order:1}
+ .mobile-tabs{order:2;flex:0 0 calc(54px + env(safe-area-inset-bottom));height:calc(54px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);border-bottom:0;background:#fffefa;z-index:5}
+ .mobile-tabs button{padding-top:13px;padding-bottom:11px}
+ .template-card{flex-basis:88px}
+ .template-thumb{height:68px}
+}
+
 </style>
 </head>
 <body>
@@ -154,12 +177,6 @@ body.calendar-text-editing .poster{overflow:hidden}
 </main>
 <div class="mobile-dock" id="mobileDock">
 <div class="dock-grabber" id="dockGrabber" aria-label="上下拖动调整预览与工具栏高度"></div>
-<nav class="mobile-tabs" id="mobileTabs" aria-label="编辑功能分类">
-  <button type="button" class="active" data-panel="photos">每日照片</button>
-  <button type="button" data-panel="background">背景</button>
-  <button type="button" data-panel="layout">版式</button>
-  <button type="button" data-panel="font">字体</button>
-</nav>
 <aside class="sidebar">
   <section class="panel" data-category="background">
     <h2><span>背景图层</span><span class="step">01 / BACKGROUND</span></h2>
@@ -195,8 +212,14 @@ body.calendar-text-editing .poster{overflow:hidden}
     <h2><span>版式设置</span><span class="step">03 / LAYOUT</span></h2>
 
     <div class="layout-group">
-      <h3>画布与模板</h3>
-      <div class="field"><label for="template">日历模板</label><select id="template"><option value="classic">经典留白</option><option value="editorial">杂志编辑风</option><option value="minimal">极简细线</option><option value="paper">纸张月历</option></select></div>
+      <h3>模板预览 · 左右滑动选择</h3>
+      <div class="template-gallery" id="templateGallery" aria-label="月历模板预览">
+        <button type="button" class="template-card" data-template-choice="classic" aria-label="经典留白模板"><span class="template-thumb thumb-classic"><i></i><b></b><em></em></span><span>经典留白</span></button>
+        <button type="button" class="template-card" data-template-choice="editorial" aria-label="杂志编辑风模板"><span class="template-thumb thumb-editorial"><i></i><b></b><em></em></span><span>杂志编辑</span></button>
+        <button type="button" class="template-card" data-template-choice="minimal" aria-label="极简细线模板"><span class="template-thumb thumb-minimal"><i></i><b></b><em></em></span><span>极简细线</span></button>
+        <button type="button" class="template-card" data-template-choice="paper" aria-label="纸张月历模板"><span class="template-thumb thumb-paper"><i></i><b></b><em></em></span><span>纸张月历</span></button>
+      </div>
+      <div class="field template-select-fallback"><label for="template">日历模板</label><select id="template"><option value="classic">经典留白</option><option value="editorial">杂志编辑风</option><option value="minimal">极简细线</option><option value="paper">纸张月历</option></select></div>
       <div class="field"><label for="posterRatio">整体画布比例</label><select id="posterRatio"><option value="3/4">3:4 竖版</option><option value="4/5" selected>4:5 竖版</option><option value="2/3">2:3 海报</option><option value="9/16">9:16 手机屏幕</option><option value="1/1">1:1 正方形</option><option value="4/3">4:3 横版</option><option value="16/9">16:9 横屏</option></select></div>
     </div>
 
@@ -239,6 +262,12 @@ body.calendar-text-editing .poster{overflow:hidden}
     <p class="note">导入后可在预设字体菜单中选择“已导入的自定义字体”。字体会保存在当前浏览器本地。</p>
   </section>
 </aside>
+<nav class="mobile-tabs" id="mobileTabs" aria-label="编辑功能分类">
+  <button type="button" class="active" data-panel="photos">每日照片</button>
+  <button type="button" data-panel="background">背景</button>
+  <button type="button" data-panel="layout">版式</button>
+  <button type="button" data-panel="font">字体</button>
+</nav>
 </div><!-- mobile-dock -->
 </div>
 </div>
@@ -259,7 +288,7 @@ function setStatus(s){$('saveState').textContent=s}
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){resolve(null);return}const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function load(){try{db=await openDB();if(db){const value=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('main');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(value){state={...state,...value};if(value.bgMask===undefined)state.bgMask=100-(value.bgOpacity??100)}}}catch(e){console.warn(e)}applySettings();render();setStatus('本地自动保存已开启')}
 function persist(){setStatus('正在保存…');clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});setStatus('已保存在本地设备')}catch(e){setStatus('保存失败：请检查浏览器存储空间')}} ,250)}
-function applySettings(){if(state.bgMask===undefined)state.bgMask=100-(state.bgOpacity??100);$('bgScaleControl').value=state.bgScale??1;$('bgScaleLabel').textContent=Math.round((state.bgScale??1)*100)+'%';$('bgOpacity').value=state.bgMask;$('bgOpacityLabel').textContent=state.bgMask<0?`白色遮罩 ${Math.abs(state.bgMask)}%`:state.bgMask>0?`黑色遮罩 ${state.bgMask}%`:'无遮罩';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('gridLineWidth').value=state.gridLineWidth??1;$('gridLineWidthLabel').textContent=(state.gridLineWidth??1)+' px';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';$('posterRatio').value=state.posterRatio||'4/5';$('cellRatio').value=state.cellRatio||'1/1';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff';$('fontPreset').value=state.fontData?'custom':(state.fontPreset||'Georgia,serif');['titleSize','labelSize','dateSize'].forEach(k=>{$(k).value=state[k]||({titleSize:25,labelSize:14,dateSize:16}[k]);$(k+'Label').textContent=$(k).value+' px'});$('fontStatus').textContent=state.fontData?'已导入：'+(state.fontFileName||'自定义字体'):'可导入你已下载且允许个人使用的字体文件。';applyFontFace()}
+function applySettings(){if(state.bgMask===undefined)state.bgMask=100-(state.bgOpacity??100);$('bgScaleControl').value=state.bgScale??1;$('bgScaleLabel').textContent=Math.round((state.bgScale??1)*100)+'%';$('bgOpacity').value=state.bgMask;$('bgOpacityLabel').textContent=state.bgMask<0?`白色遮罩 ${Math.abs(state.bgMask)}%`:state.bgMask>0?`黑色遮罩 ${state.bgMask}%`:'无遮罩';$('bgFit').value=state.bgFit;$('gridOpacity').value=state.gridOpacity;$('gridOpacityLabel').textContent=state.gridOpacity+'%';$('gridLineWidth').value=state.gridLineWidth??1;$('gridLineWidthLabel').textContent=(state.gridLineWidth??1)+' px';$('photoFit').value=state.photoFit;$('titleInput').value=state.title;$('template').value=state.template||'classic';syncTemplateGallery();$('posterRatio').value=state.posterRatio||'4/5';$('cellRatio').value=state.cellRatio||'1/1';$('gridSize').value=state.gridSize||58;$('gridSizeLabel').textContent=(state.gridSize||58)+'%';$('titleColor').value=state.titleColor||'#ffffff';$('labelColor').value=state.labelColor||'#ffffff';$('dateColor').value=state.dateColor||'#ffffff';$('fontPreset').value=state.fontData?'custom':(state.fontPreset||'Georgia,serif');['titleSize','labelSize','dateSize'].forEach(k=>{$(k).value=state[k]||({titleSize:25,labelSize:14,dateSize:16}[k]);$(k+'Label').textContent=$(k).value+' px'});$('fontStatus').textContent=state.fontData?'已导入：'+(state.fontFileName||'自定义字体'):'可导入你已下载且允许个人使用的字体文件。';applyFontFace()}
 function applyFontFace(){let style=document.getElementById('customFontStyle');if(!style){style=document.createElement('style');style.id='customFontStyle';document.head.append(style)}style.textContent=state.fontData?`@font-face{font-family:'${state.fontName||'ImportedCalendarFont'}';src:url("${state.fontData}");font-display:swap}`:''}
 function activeFont(){return state.fontData&&state.fontPreset==='custom'?`'${state.fontName||'ImportedCalendarFont'}'`: (state.fontPreset||'Georgia,serif')}
 function updatePhotoControls(){
@@ -352,6 +381,9 @@ $('gridLineWidth').oninput=e=>{state.gridLineWidth=Number(e.target.value);$('gri
 $('gridOpacity').oninput=e=>{state.gridOpacity=Number(e.target.value);$('gridOpacityLabel').textContent=state.gridOpacity+'%';render();persist()};
 $('photoFit').onchange=e=>{state.photoFit=e.target.value;render();persist()};
 $('template').onchange=e=>{state.template=e.target.value;render();persist()};
+function syncTemplateGallery(){document.querySelectorAll('[data-template-choice]').forEach(card=>card.classList.toggle('active',card.dataset.templateChoice===(state.template||'classic')))}
+document.querySelectorAll('[data-template-choice]').forEach(card=>card.addEventListener('click',()=>{$('template').value=card.dataset.templateChoice;$('template').dispatchEvent(new Event('change',{bubbles:true}));syncTemplateGallery()}));
+syncTemplateGallery();
 $('posterRatio').onchange=e=>{state.posterRatio=e.target.value;render();persist()};
 $('cellRatio').onchange=e=>{state.cellRatio=e.target.value;render();persist()};
 $('gridSize').oninput=e=>{state.gridSize=Number(e.target.value);$('gridSizeLabel').textContent=state.gridSize+'%';render();persist()};

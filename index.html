@@ -138,8 +138,8 @@ body.calendar-text-editing .poster{overflow:hidden}
 @media(max-width:850px){
  .mobile-dock{height:var(--dock-height,32dvh);min-height:150px}
  .mobile-dock .sidebar{order:1}
- .mobile-tabs{order:2;flex:0 0 calc(54px + env(safe-area-inset-bottom));height:calc(54px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);border-bottom:0;background:#fffefa;z-index:5}
- .mobile-tabs button{padding-top:13px;padding-bottom:11px}
+ .mobile-tabs{order:2;flex:0 0 calc(78px + env(safe-area-inset-bottom));height:calc(78px + env(safe-area-inset-bottom));min-height:calc(78px + env(safe-area-inset-bottom));padding:0 14px env(safe-area-inset-bottom);align-items:center;border-top:1px solid var(--line);border-bottom:0;background:#fffefa;z-index:5;touch-action:pan-x}
+ .mobile-tabs button{min-height:60px;padding:17px 14px 14px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
  .template-card{flex-basis:88px}
  .template-thumb{height:68px}
 }

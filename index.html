@@ -152,10 +152,13 @@ body.calendar-text-editing .poster{overflow:hidden}
  .panel-slide .text-style-row input[type=color]{height:30px}
  .panel-slide .template-card{flex-basis:76px;font-size:10px}
  .panel-slide .template-thumb{height:56px}
- /* 文字模块固定整理为三页：相关文字对象合并展示，减少横向翻页次数 */
- .panel[data-category="font"] .text-page{display:grid;grid-template-columns:1fr;align-content:start;gap:6px;min-width:0}
- .panel[data-category="font"] .text-page>.layout-group{min-width:0}
+ /* 文字模块固定三页；每页内部采用左右双栏，两个编辑分组并排呈现 */
+ .panel[data-category="font"] .panel-slide>.text-page{grid-column:1/-1;width:100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start;gap:7px}
+ .panel[data-category="font"] .text-page>.layout-group{min-width:0;width:100%;margin:0;align-self:start}
  .panel[data-category="font"] .text-page .layout-group h3{margin-bottom:4px}
+ .panel[data-category="font"] .text-page .text-style-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4px}
+ .panel[data-category="font"] .text-page .text-style-row .field{min-width:0}
+ .panel[data-category="font"] .text-page input[type="range"]{min-width:0;width:100%}
  /* 文字模块进一步压缩：分组内边距、字段高度和说明文字更紧凑 */
  .panel[data-category="font"] .panel-slide{gap:5px;padding-right:1px}
  .panel[data-category="font"] .panel-slide>.layout-group{padding:6px;gap:5px;border-radius:8px}
